@@ -252,6 +252,17 @@ final class OfflineStore {
             int n = 0;
             while (m.find() && n < 40) { found.add(BASE + m.group(1)); n++; }
         }
+        // practice tests: the test page names the file it plays (inside the page, or at its own address); keep that too so tests run with no internet
+        java.util.LinkedHashSet<String> extra = new java.util.LinkedHashSet<>();
+        for (String u : found) {
+            if (!u.contains("/p/")) continue;
+            String h = cachedHtml(c, Uri.parse(u));
+            if (h == null) continue;
+            if (h.contains("raw=1&embed=1")) extra.add(u + "?raw=1&embed=1");
+            Matcher cm = Pattern.compile("/cbt/\\d+/play").matcher(h);
+            while (cm.find()) extra.add(BASE + cm.group());
+        }
+        found.addAll(extra);
         int k = 0;
         for (String u : found) {
             if (offline) return;
