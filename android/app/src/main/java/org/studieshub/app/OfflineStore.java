@@ -223,7 +223,7 @@ final class OfflineStore {
         try (FileOutputStream o = new FileOutputStream(new File(f.getPath() + ".mime"))) { o.write(mime.getBytes(StandardCharsets.UTF_8)); }
     }
 
-    static final String[] MAIN_PAGES = new String[]{"/", "/dashboard", "/chat", "/news", "/settings", "/settings/profile", "/settings/active-status", "/settings/appearance", "/settings/notifications", "/settings/security", "/saved", "/chat/starred", "/chat/group/new", "/chat/feedback", "/settings/devices", "/settings/backup", "/uni", "/uni/news", "/uni/uploads", "/uni/support"};
+    static final String[] MAIN_PAGES = new String[]{"/", "/dashboard", "/chat", "/news", "/settings", "/settings/profile", "/settings/active-status", "/settings/appearance", "/settings/notifications", "/settings/security", "/saved", "/chat/starred", "/chat/group/new", "/chat/feedback", "/settings/devices", "/settings/backup", "/uni", "/uni/news", "/uni/uploads", "/uni/support", "/browse", "/materials", "/receipts", "/news/saved", "/settings/chat"};
 
     /** Keeps the main pages up to date on the phone, so they are already fresh when the app is opened. Safe to call from anywhere, even with the app closed. */
     static void refreshMain(Context c) {
@@ -231,7 +231,35 @@ final class OfflineStore {
             if ("0".equals(userId)) userId = c.getApplicationContext().getSharedPreferences("studieshub", Context.MODE_PRIVATE).getString("off_uid", "0");
             synchronized (recent) { recent.clear(); }
             for (String p : MAIN_PAGES) remember(c, "https://studieshub.org" + p);
+            final Context ac = c.getApplicationContext();
+            // then, once those are on the phone, the pages they lead to (each chat, news post, material, test and receipt), newest first
+            BG.execute(() -> { try { Thread.sleep(6000); deepCopy(ac); } catch (Throwable t) { } });
         } catch (Throwable t) { }
+    }
+
+    private static final Pattern DEEP = Pattern.compile("href=\"(/(?:chat/(?:group/)?\\d+|news/\\d+|p/[A-Za-z0-9_-]+|cbt/\\d+/play|receipts/SH-[0-9A-Za-z-]+))\"");
+    private static volatile long lastDeep = 0;
+
+    /** Reads the saved list pages and keeps a copy of the pages they link to, up to a limit, so reading works with no internet. */
+    static void deepCopy(Context c) {
+        if (offline || "0".equals(userId) || System.currentTimeMillis() - lastDeep < 600000L) return;
+        lastDeep = System.currentTimeMillis();
+        java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
+        for (String p : new String[]{"/chat", "/news", "/materials", "/browse", "/receipts", "/saved"}) {
+            String h = cachedHtml(c, Uri.parse(BASE + p));
+            if (h == null) continue;
+            Matcher m = DEEP.matcher(h);
+            int n = 0;
+            while (m.find() && n < 40) { found.add(BASE + m.group(1)); n++; }
+        }
+        int k = 0;
+        for (String u : found) {
+            if (offline) return;
+            if (new File(pdir(c), pkey(u)).exists() && System.currentTimeMillis() - new File(pdir(c), pkey(u)).lastModified() < 3600000L) continue;
+            remember(c, u);
+            try { Thread.sleep(250); } catch (Exception e) { }
+            if (++k >= 150) break;
+        }
     }
 
     /** Quietly keeps a copy of a page the person just opened (only while online). */
