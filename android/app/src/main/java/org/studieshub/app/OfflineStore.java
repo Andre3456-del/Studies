@@ -392,6 +392,14 @@ final class OfflineStore {
                     return resp("js".equals(am.group(2)) ? "application/javascript" : "text/css", "utf-8", 200, "OK", h, in);
                 } catch (java.io.IOException e) { /* not in this version of the app: fetch it from the site */ }
             }
+            // the site's own pictures (logo and icons) are inside the app too
+            if (path.equals("/logo.png") || path.equals("/icon-192.png") || path.equals("/icon-512.png") || path.equals("/favicon.ico")) {
+                try {
+                    String fn = path.equals("/favicon.ico") ? "icon-192.png" : path.substring(1);
+                    Map<String, String> h = new HashMap<>(); h.put("Cache-Control", "public, max-age=86400");
+                    return resp("image/png", null, 200, "OK", h, c.getAssets().open("siteimg/" + fn));
+                } catch (java.io.IOException e) { /* fetch from the site */ }
+            }
             Matcher m = Pattern.compile("^/p/([A-Za-z0-9_-]+)(/raw)?/?$").matcher(path);
             if (m.find()) {
                 String slug = m.group(1);
