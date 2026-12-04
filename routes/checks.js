@@ -21,6 +21,7 @@ ${row('Google sign-in inside the app', ctx.APP_GOOGLE_IDS.length > 0, ctx.APP_GO
 ${row('Voice and video calls (LiveKit)', lk, lk ? 'The LiveKit settings are all present.' : 'One or more LIVEKIT_ variables are missing.')}
 ${row('Assistant (Ask AI)', aiOn, aiOn ? aiName + ' key is set.' : 'No key. Add DEEPSEEK_API_KEY or OPENAI_API_KEY in Railway to turn the assistant on.')}
 <div class="card"><b>Send a test notification to my phone</b><p class="mut" style="font-size:13px">Sends a real message through Google to the phone(s) on your account, then waits up to 20 seconds to see whether the phone answered. Close the Android app first (swipe it away) so the test is honest.</p><button type="button" id="tst">Send test</button><div id="tout" class="mut" style="white-space:pre-wrap;font-size:14px;margin-top:8px"></div></div>
+<div class="card"><b>Assistant library</b><p class="mut" style="font-size:13px">What the assistant has read from your materials.</p><a class="btn" href="/admin/ai/knowledge">Open the library</a></div>
 <div class="card"><b>Test the assistant</b><p class="mut" style="font-size:13px">Asks the assistant one tiny question and shows exactly what came back.</p><button type="button" id="ast">Test assistant</button><div id="aout" class="mut" style="white-space:pre-wrap;font-size:14px;margin-top:8px"></div></div>
 <script>
 function post(u){return fetch(u,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json()})}
