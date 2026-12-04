@@ -12,14 +12,14 @@ module.exports = function register(app, ctx) {
     const row = (name, ok, detail) => `<div class="card row" style="gap:12px;align-items:center"><span style="font-size:22px">${ok ? '✅' : '❌'}</span><div style="flex:1"><b>${esc(name)}</b><br><span class="mut" style="font-size:13px">${esc(detail)}</span></div></div>`;
     const lk = !!(process.env.LIVEKIT_URL && process.env.LIVEKIT_API_KEY && process.env.LIVEKIT_API_SECRET);
     const phones = fcm.phones(req.user.id);
-    const aiOn = !!(process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || process.env.ANTHROPIC_API_KEY);
-    const aiName = process.env.OPENAI_API_KEY ? 'OpenAI' : process.env.GROQ_API_KEY ? 'Groq' : process.env.ANTHROPIC_API_KEY ? 'Claude' : '';
+    const aiOn = !!(process.env.OPENAI_API_KEY || process.env.DEEPSEEK_API_KEY || process.env.GROQ_API_KEY || process.env.ANTHROPIC_API_KEY);
+    const aiName = process.env.OPENAI_API_KEY ? 'OpenAI' : process.env.DEEPSEEK_API_KEY ? 'DeepSeek' : process.env.GROQ_API_KEY ? 'Groq' : process.env.ANTHROPIC_API_KEY ? 'Claude' : '';
     res.send(layout('Checks', `<p class="mut"><a href="/admin">&larr; Admin</a></p><h1>Connection checks</h1>
 ${row('Firebase key (notifications and ringing calls)', !!f.ok, f.ok ? 'Google accepted the key for project ' + f.project + '.' : f.error || 'Not set. Add the Railway variable FIREBASE_SERVICE_ACCOUNT.')}
 ${row('Phones registered for notifications', fcm.count() > 0, fcm.count() + ' phone(s) in total, ' + phones.length + ' on your account' + (phones.length ? ' (' + phones.map(p => p.id + '… last heard ' + ago(p.seen)).join('; ') + ')' : '') + '. A phone registers when someone opens the Android app while logged in.')}
 ${row('Google sign-in inside the app', ctx.APP_GOOGLE_IDS.length > 0, ctx.APP_GOOGLE_IDS.length ? ctx.APP_GOOGLE_IDS.length + ' Google app ID(s) loaded.' : 'No Google app ID found.')}
 ${row('Voice and video calls (LiveKit)', lk, lk ? 'The LiveKit settings are all present.' : 'One or more LIVEKIT_ variables are missing.')}
-${row('Assistant (Ask AI)', aiOn, aiOn ? aiName + ' key is set.' : 'No key. Add OPENAI_API_KEY in Railway to turn the assistant on.')}
+${row('Assistant (Ask AI)', aiOn, aiOn ? aiName + ' key is set.' : 'No key. Add DEEPSEEK_API_KEY or OPENAI_API_KEY in Railway to turn the assistant on.')}
 <div class="card"><b>Send a test notification to my phone</b><p class="mut" style="font-size:13px">Sends a real message through Google to the phone(s) on your account, then waits up to 20 seconds to see whether the phone answered. Close the Android app first (swipe it away) so the test is honest.</p><button type="button" id="tst">Send test</button><div id="tout" class="mut" style="white-space:pre-wrap;font-size:14px;margin-top:8px"></div></div>
 <div class="card"><b>Test the assistant</b><p class="mut" style="font-size:13px">Asks the assistant one tiny question and shows exactly what came back.</p><button type="button" id="ast">Test assistant</button><div id="aout" class="mut" style="white-space:pre-wrap;font-size:14px;margin-top:8px"></div></div>
 <script>
