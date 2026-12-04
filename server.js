@@ -1701,6 +1701,7 @@ body.has-tabbar .ai-box{bottom:calc(132px + env(safe-area-inset-bottom,0px));mar
 html.embed{--side:0px!important}
 .embed .lnav,.embed .drawer,.embed .pane,.embed .top,.embed .tabbar,.embed .scrim,.embed #drawerArrows,.embed .site-foot,.embed .pushbar{display:none!important}
 .embed body{padding:0!important}.embed main{max-width:none}
+.embed main,.embed main>*,.embed .pdfv,.embed .pdfv .pgw{max-width:none!important;width:100%!important;box-sizing:border-box}.embed .pdfv .pgw canvas{width:100%!important}.embed img{max-width:100%;height:auto}
 .vtoggle{display:flex;gap:6px;margin:6px 0 4px}.vtoggle button{flex:1;min-height:44px;border-radius:12px;background:var(--panel);color:var(--mut);border:1px solid var(--line);font-weight:600;box-shadow:none}.vtoggle button.on{color:var(--blue);border-color:var(--blue);background:rgba(56,176,248,.14)}
 html[data-pv="list"] .pv-grid{grid-template-columns:1fr;gap:6px}
 html[data-pv="list"] .pv{flex-direction:row;align-items:center;gap:12px;padding:8px;border-radius:14px}
