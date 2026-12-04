@@ -2039,7 +2039,7 @@ function showEmpty(sec){frame=null;clearMain();var e=document.createElement('div
 function onFrame(){try{var w=frame.contentWindow;if(!w||w.location.href==='about:blank')return;var p=norm(w.location.pathname),q=w.location.search.replace(/([?&])embed=1&?/,'$1').replace(/[?&]$/,''),sec=secOf(p);
 var wt=w.document.title;if(wt)setTitle(wt);else if(lastLabel)setTitle(lastLabel);if(!sec)return;
 if(isIdx(sec,p,q)){go(p+q);return}
-var url=p+q;if(url!==location.pathname+location.search)history.pushState({},'',url);
+var url=p+q,pm=(window.__pm&&window.__pm[p]||p)+q;if(url!==location.pathname+location.search&&pm!==location.pathname+location.search)history.pushState({},'',url);
 if(cur!==sec)loadPane(sec,mark);else mark();rail(sec)}catch(e){}}
 function showFrame(src){if(!frame){clearMain();frame=document.createElement('iframe');frame.className='reader';frame.addEventListener('load',onFrame);main.appendChild(frame)}document.body.classList.remove('pane-index');if(frame.getAttribute('src')!==src)frame.src=src}
 function go(href,push,label){lastLabel=label||'';var u=new URL(href,location.href),p=norm(u.pathname),sec=secOf(p);if(!sec){location.href=href;return}
@@ -2129,7 +2129,7 @@ ${user ? `<script>${LIVE_CLIENT_JS}</script>` : ''}
 <script>(function(){var h=document.querySelector('header.top');if(!h||h.hasAttribute('hidden'))return;var y=window.pageYOffset||0;window.addEventListener('scroll',function(){var n=window.pageYOffset||0;if(n<60)h.classList.remove('hide');else if(n>y+8)h.classList.add('hide');else if(n<y-4)h.classList.remove('hide');y=n},{passive:true})})()</script>
 <script>(function(){if(!window.StudiesApp)return;function fail(m){var b=document.querySelector('a.gbtn');if(b)b.style.opacity='';if(m)alert(m)}window.studiesGoogleFail=fail;window.studiesGoogle=function(t,l){fetch('/auth/google/app',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:t,lecturer:!!l})}).then(function(r){return r.json()}).then(function(j){if(j.ok)location.href=j.url||'/';else fail(j.error)}).catch(function(){fail('No connection. Please try again.')})};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.gbtn');if(!a)return;e.preventDefault();a.style.opacity='.6';StudiesApp.google(/as=lecturer/.test(a.getAttribute('href')||''))},true)})()</script>
 <script>(function(){window.studiesNote=function(ok){alert(ok?'Notifications are on for this device.':'Notifications are off. Turn them on in your phone settings for Studies Hub.')};if(window.StudiesApp)return;var native=window.alert;window.alert=function(m){try{var o=document.createElement('div');o.setAttribute('role','alertdialog');o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';var b=document.createElement('div');b.style.cssText='max-width:420px;width:100%;background:var(--card,#1d1d2b);color:var(--text,#fff);border:1px solid var(--line,#333);border-radius:16px;padding:20px;font:16px/1.45 system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.45)';var t=document.createElement('div');t.textContent=String(m);t.style.whiteSpace='pre-wrap';var k=document.createElement('button');k.type='button';k.textContent='OK';k.style.cssText='margin-top:16px;float:right;border:0;border-radius:10px;padding:10px 22px;background:#6c63ff;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer';k.onclick=function(){o.remove()};b.appendChild(t);b.appendChild(k);o.appendChild(b);document.body.appendChild(o);k.focus()}catch(e){native.call(window,m)}}})()</script>
-${require('./lib/app_loading')}${require('./lib/ui_motion').js}
+${require('./lib/app_loading')}${require('./lib/ui_motion').js}${require('./lib/chat_names').js}
 ${`<script>(function(){var A=window.StudiesApp;if(!A||!A.offUser)return;
 try{A.offUser('${user ? user.id : 0}')}catch(e){}
 var bar=null,tm=null,NOINET='No internet connection. Check your internet connection and try again.';
@@ -2314,6 +2314,7 @@ const { canSeeMsg } = require('./routes/message_extras')(app, { db, decryptBytes
 // ---- site feedback: a small questionnaire people see now and then; the answers land in the owner's chat space (read only) ----
 // ---------- Feedback form and the owner's feedback inbox (now in routes/feedback.js) ----------
 require('./routes/feedback')(app, { db, esc, fullAdminIds, isCentral, layout, limited, notify });
+require('./lib/chat_names').register(app, { db });
 // ---------- Starred messages page and the chat list (now in routes/chat_list.js) ----------
 require('./routes/stories')(app, { db, esc, friendIds, layout });
 require('./routes/chat_list')(app, { atLink, avatarOr, badgeText, canSeeMsg, cleanUsername, db, decryptMsg, esc, friendActionHtml, friendIds, groupAvatarOr, isCentral, isOnline, layout, pendingReceivedCount, prefsOf, snipFor, snippetOf, tickFor, tickSpan, timeAgo });
