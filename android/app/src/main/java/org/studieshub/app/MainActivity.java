@@ -430,6 +430,8 @@ public class MainActivity extends Activity {
                 if (ring != null) { ring.removeCallbacks(ringShow); ring.removeCallbacks(ringHide); ring.setVisibility(View.GONE); }
                 if (url != null && url.startsWith("https://")) retryN = 0;
                 CookieManager.getInstance().flush();
+                // Home is the end of the line: once it is reached, nothing before it can be gone back to.
+                if (isHome(url)) v.clearHistory();
                 if (!"online".equals(net)) v.evaluateJavascript("window.__net&&__net('" + net + "',1)", null);
                 else if (url != null) { OfflineStore.remember(MainActivity.this, url); warmUp(); }
                 // Opening the thing a notification was about clears that notification.
@@ -1127,8 +1129,21 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static boolean isHome(String url) {
+        try {
+            if (url == null) return false;
+            Uri u = Uri.parse(url);
+            String h = u.getHost() == null ? "" : u.getHost();
+            if (!h.equals("studieshub.org") && !h.equals("www.studieshub.org")) return false;
+            String p = u.getPath() == null ? "" : u.getPath();
+            return p.isEmpty() || p.equals("/") || p.equals("/dashboard") || p.equals("/dashboard/");
+        } catch (Throwable t) { return false; }
+    }
+
     @Override public void onBackPressed() {
         if (locked) { moveTaskToBack(true); return; }
+        // On Home, back leaves the app (it stays open in the background). Everywhere else it goes back until Home.
+        if (isHome(web.getUrl())) { moveTaskToBack(true); return; }
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 }
