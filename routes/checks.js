@@ -12,8 +12,8 @@ module.exports = function register(app, ctx) {
     const row = (name, ok, detail) => `<div class="card row" style="gap:12px;align-items:center"><span style="font-size:22px">${ok ? '✅' : '❌'}</span><div style="flex:1"><b>${esc(name)}</b><br><span class="mut" style="font-size:13px">${esc(detail)}</span></div></div>`;
     const lk = !!(process.env.LIVEKIT_URL && process.env.LIVEKIT_API_KEY && process.env.LIVEKIT_API_SECRET);
     const phones = fcm.phones(req.user.id);
-    const aiOn = !!(process.env.OPENAI_API_KEY || process.env.DEEPSEEK_API_KEY || process.env.GROQ_API_KEY || process.env.ANTHROPIC_API_KEY);
-    const aiName = process.env.OPENAI_API_KEY ? 'OpenAI' : process.env.DEEPSEEK_API_KEY ? 'DeepSeek' : process.env.GROQ_API_KEY ? 'Groq' : process.env.ANTHROPIC_API_KEY ? 'Claude' : '';
+    const aiOn = !!(process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY || process.env.DEEPSEEK_API_KEY || process.env.GROQ_API_KEY || process.env.ANTHROPIC_API_KEY);
+    const aiName = process.env.OPENAI_API_KEY ? 'OpenAI' : (process.env.OPENROUTER_API_KEY || /^sk-or-/.test(process.env.DEEPSEEK_API_KEY || '')) ? 'OpenRouter' : process.env.DEEPSEEK_API_KEY ? 'DeepSeek' : process.env.GROQ_API_KEY ? 'Groq' : process.env.ANTHROPIC_API_KEY ? 'Claude' : '';
     res.send(layout('Checks', `<p class="mut"><a href="/admin">&larr; Admin</a></p><h1>Connection checks</h1>
 ${row('Firebase key (notifications and ringing calls)', !!f.ok, f.ok ? 'Google accepted the key for project ' + f.project + '.' : f.error || 'Not set. Add the Railway variable FIREBASE_SERVICE_ACCOUNT.')}
 ${row('Phones registered for notifications', fcm.count() > 0, fcm.count() + ' phone(s) in total, ' + phones.length + ' on your account' + (phones.length ? ' (' + phones.map(p => p.id + '… last heard ' + ago(p.seen)).join('; ') + ')' : '') + '. A phone registers when someone opens the Android app while logged in.')}
