@@ -30,6 +30,7 @@ module.exports = function register(app, ctx) {
     const info = db.prepare('INSERT INTO messages(sender_id,recipient_id,group_id,body_enc,iv,reply_to_id) VALUES(?,?,?,?,?,?)').run(req.user.id, target.recipient_id, target.group_id, body_enc, iv, replyId);
     const row = db.prepare('SELECT created_at FROM messages WHERE id=?').get(info.lastInsertRowid);
     notifyNewMessage(req.user, target, text.slice(0, 120), Number(info.lastInsertRowid));
+    require('../lib/central_auto_reply').fire(req.user, target, text, { encryptMsg, notifyNewMessage });
     res.json({ id: Number(info.lastInsertRowid), created_at: row.created_at });
   });
 

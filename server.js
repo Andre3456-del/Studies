@@ -2452,7 +2452,7 @@ app.use((err, req, res, next) => res.status(400).send(layout('Error', `<h2>Somet
 
 const uni = registerUniversityAdmin(app, { applySemester, semesterField, videoMimeOf, db, crypto, bcrypt, esc, layout, deliver, emailShell, sha, insertUser, startSession, notify, fullAdminIds, isCentral, purgeUser, LEVELS, TOP_LEVEL, promoteStudents, promoMsg, weakPw, baseUrl, usernameProblem, cleanUsername, positionTaken, upload, broadcastNews, announceUpload, slugify, uniqueSlug, youtubeId, departmentNames, sendSafely, sendResetCode, limited, PRICE_KOBO, });
 registerLecturerAdmin(app, { db, esc, layout, isCentral, purgeUser, notify, renameValue, cleanUsername, stampSemesters, uni });
-require('./lib/telegram_bot').register(app, { db, ai: registerAI(app, { db, esc, layout, limited, sortedFor, AI, AI_MODEL, hasPurchased, can, isCentral }), deliver, emailShell, limited });
+{ const aiApi = registerAI(app, { db, esc, layout, limited, sortedFor, AI, AI_MODEL, hasPurchased, can, isCentral }); require('./lib/central_auto_reply').setup({ db, ai: aiApi, isCentral }); require('./lib/telegram_bot').register(app, { db, ai: aiApi, deliver, emailShell, limited }); }
 sweepRemnants();
 // If an upgrade notice was sent, tell everyone we are back a few seconds after the site restarts.
 setTimeout(() => { try { if (getSecret('maintenance_since')) maintenanceBack(); } catch (e) { console.error('Back-online notice failed:', e.message); } }, 15000).unref();
