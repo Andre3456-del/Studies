@@ -488,7 +488,7 @@ function limited(key, max, ms) { // true when `key` has already used up `max` hi
   if (hits.length >= max) { buckets.set(key, hits); return true; }
   hits.push(now); buckets.set(key, hits); return false;
 }
-const CHAT_HTML = `<button id="ai-open" class="ai-fab" aria-label="Ask the assistant">Ask AI</button><div id="ai-box" class="ai-box" hidden><div class="ai-head"><b>Studies Hub assistant</b><span><button id="ai-clear" class="link" aria-label="Clear chat">Clear</button> <button id="ai-close" class="link" aria-label="Close">&times;</button></span></div><div id="ai-log" class="ai-log"></div><form id="ai-form" class="ai-form"><input id="ai-in" placeholder="Ask a question" maxlength="1000" autocomplete="off"><button>Send</button></form></div><script>(function(){var h=[],box=document.getElementById('ai-box'),log=document.getElementById('ai-log'),inp=document.getElementById('ai-in');function add(c,t){var d=document.createElement('div');d.className='ai-m '+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}var loaded=false;function hello(){if(!log.children.length)add('bot','Hi! Ask me anything about the pages here.')}document.getElementById('ai-open').onclick=function(){box.hidden=!box.hidden;if(!box.hidden){if(!loaded){loaded=true;fetch('/api/chat/history',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():{messages:[]}}).then(function(j){(j.messages||[]).forEach(function(m){add(m.role==='user'?'me':'bot',m.content);h.push({role:m.role,content:m.content})});hello()}).catch(hello)}else hello();inp.focus()}};document.getElementById('ai-clear').onclick=function(){fetch('/api/chat/clear',{method:'POST',credentials:'same-origin'}).catch(function(){});h.length=0;log.innerHTML='';hello()};document.getElementById('ai-close').onclick=function(){box.hidden=true};document.getElementById('ai-form').onsubmit=function(e){e.preventDefault();var q=inp.value.trim();if(!q)return;inp.value='';add('me',q);h.push({role:'user',content:q});var w=add('bot','Thinking...');fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:h})}).then(function(r){return r.json().catch(function(){return{error:'The assistant did not answer (error '+r.status+'). Try again in a minute.'}})}).then(function(j){var t=j.reply||j.error||'Something went wrong.';w.textContent=t;if(j.reply)h.push({role:'assistant',content:t});else h.pop()}).catch(function(){w.textContent='Network problem. Try again.';h.pop()})}})()</script>`;
+const CHAT_HTML = require('./lib/ai_panel').html;
 
 // ---------- helpers ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1791,7 +1791,7 @@ function deviceCss(css) {
   return out + '\n/* phones keep the phone view at any width */\n' + forced
     + '\n';
 }
-const CSS_FINAL = require('./lib/ui_theme').withAuto(deviceCss(CSS) + require('./lib/ui_theme').css + require('./lib/ui_motion').css);
+const CSS_FINAL = require('./lib/ui_theme').withAuto(deviceCss(CSS) + require('./lib/ui_theme').css + require('./lib/ui_motion').css + require('./lib/ai_panel').css);
 
 
 const canLecturerAdmin = u => !!u && (isCentral(u) || (!!u.lp_inst && u.uni_role !== 'full'));
