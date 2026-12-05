@@ -1,3 +1,5 @@
+// Groq is spelled with a Q, but GROK_API_KEY (with a K) is accepted too.
+for (const k of ['GROK_API_KEY', 'GROQ_KEY', 'GROK_KEY', 'GROQ_API', 'GROK_API']) if (!process.env.GROQ_API_KEY && process.env[k]) process.env.GROQ_API_KEY = String(process.env[k]).trim();
 // Admin: are the connections working?
 // Every row says in plain words what is wrong and what to do. Two buttons run real tests:
 // a notification sent through Google (and the page waits to see whether the phone answered), and a question to the assistant.
@@ -13,7 +15,7 @@ module.exports = function register(app, ctx) {
     const lk = !!(process.env.LIVEKIT_URL && process.env.LIVEKIT_API_KEY && process.env.LIVEKIT_API_SECRET);
     const phones = fcm.phones(req.user.id);
     const aiOn = !!(process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY || process.env.DEEPSEEK_API_KEY || process.env.GROQ_API_KEY || process.env.ANTHROPIC_API_KEY);
-    const aiName = process.env.OPENAI_API_KEY ? 'OpenAI' : (process.env.OPENROUTER_API_KEY || /^sk-or-/.test(process.env.DEEPSEEK_API_KEY || '')) ? 'OpenRouter' : process.env.DEEPSEEK_API_KEY ? 'DeepSeek' : process.env.GROQ_API_KEY ? 'Groq' : process.env.ANTHROPIC_API_KEY ? 'Claude' : '';
+    const aiName = process.env.GROQ_API_KEY ? 'Groq' : process.env.OPENAI_API_KEY ? 'OpenAI' : (process.env.OPENROUTER_API_KEY || /^sk-or-/.test(process.env.DEEPSEEK_API_KEY || '')) ? 'OpenRouter' : process.env.DEEPSEEK_API_KEY ? 'DeepSeek' : process.env.GROQ_API_KEY ? 'Groq' : process.env.ANTHROPIC_API_KEY ? 'Claude' : '';
     res.send(layout('Checks', `<p class="mut"><a href="/admin">&larr; Admin</a></p><h1>Connection checks</h1>
 ${row('Firebase key (notifications and ringing calls)', !!f.ok, f.ok ? 'Google accepted the key for project ' + f.project + '.' : f.error || 'Not set. Add the Railway variable FIREBASE_SERVICE_ACCOUNT.')}
 ${row('Phones registered for notifications', fcm.count() > 0, fcm.count() + ' phone(s) in total, ' + phones.length + ' on your account' + (phones.length ? ' (' + phones.map(p => p.id + '… last heard ' + ago(p.seen)).join('; ') + ')' : '') + '. A phone registers when someone opens the Android app while logged in.')}
