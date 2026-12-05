@@ -166,6 +166,7 @@ go()})()</script>`));
     res.sendStatus(200);
     try {
       const d = (req.body && req.body.data) || {};
+      if (/^transfer/i.test(String((req.body && (req.body.event || req.body['event.type'])) || ''))) return require('../lib/revenue_more').transferEvent(db, d);
       if (d.tx_ref && d.status === 'successful') await flwSettle(d.tx_ref, d.id);
     } catch (e) { console.error('Flutterwave webhook failed:', e.message); }
   });
