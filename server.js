@@ -287,7 +287,7 @@ app.use((req, res, next) => {
 });
 app.use(express.urlencoded({ extended: false }));
 const jsonSmall = express.json({ limit: '20kb' }), jsonBackup = express.json({ limit: '1mb' });
-app.use((req, res, next) => (req.path === '/api/backup' ? jsonBackup : jsonSmall)(req, res, next));
+app.use((req, res, next) => (req.path === '/api/backup' ? jsonBackup : req.path.indexOf('/api/ai/knowledge/') === 0 ? (q, r, n) => n() : jsonSmall)(req, res, next));
 
 // ---------- optional features (each turns on only when its variables are set) ----------
 const GOOGLE_ON = !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
