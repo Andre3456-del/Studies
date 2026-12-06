@@ -4,6 +4,7 @@ module.exports = function register(app, ctx) {
   const { MEDIA_KINDS, callInfo, canSeeMsg, db, decryptBytes, decryptMsg, encryptBytes, encryptMsg, express, friendStatus, fs, groupMembers, isGroupMember, isHiddenFor, isMutedChat, isOnline, isPendingMedia, isStarred, limited, markDelivered, markRead, mediaSizeOf, messageReplyInfo, notify, path, reactionsFor, tickFor, upDir, upload } = ctx;
   // Your own space: messages you send to yourself are delivered and read the moment they are saved, so they never count as unread.
   db.exec('CREATE TRIGGER IF NOT EXISTS msg_self_read AFTER INSERT ON messages WHEN NEW.sender_id = NEW.recipient_id AND NEW.group_id IS NULL BEGIN INSERT OR IGNORE INTO message_reads(message_id, user_id) VALUES(NEW.id, NEW.sender_id); UPDATE messages SET delivered_at = CURRENT_TIMESTAMP WHERE id = NEW.id; END');
+  require('../lib/central_auto_reply').helpers({ encryptMsg, notifyNewMessage });
   function validateReplyTarget(req, target) {
     const replyId = Number(req.body && req.body.reply_to_id) || null;
     if (!replyId) return { id: null };
