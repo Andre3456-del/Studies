@@ -27,6 +27,7 @@ ${row('Telegram bot', !!process.env.TELEGRAM_BOT_TOKEN, process.env.TELEGRAM_BOT
 <div class="card"><b>Send a test notification to my phone</b><p class="mut" style="font-size:13px">Sends a real message through Google to the phone(s) on your account, then waits up to 20 seconds to see whether the phone answered. Close the Android app first (swipe it away) so the test is honest.</p><button type="button" id="tst">Send test</button><div id="tout" class="mut" style="white-space:pre-wrap;font-size:14px;margin-top:8px"></div></div>
 <div class="card"><b>Assistant library</b><p class="mut" style="font-size:13px">What the assistant has read from your materials.</p><a class="btn" href="/admin/ai/knowledge">Open the library</a></div>
 <div class="card"><b>Platform Revenue Analytics</b><p class="mut" style="font-size:13px">Owner only: activity, data sent, and the earnings ledger.</p><a class="btn" href="/admin/revenue">Open the revenue page</a></div>
+<div class="card"><b>Check all models</b><p class="mut" style="font-size:13px">Asks every model of every AI provider one tiny question and shows which are active and which are not, with the reason.</p><button type="button" id="amc">Check all models</button><div id="amo" style="margin-top:10px"></div></div>
 <div class="card"><b>Test the assistant</b><p class="mut" style="font-size:13px">Asks the assistant one tiny question and shows exactly what came back.</p><button type="button" id="ast">Test assistant</button><div id="aout" class="mut" style="white-space:pre-wrap;font-size:14px;margin-top:8px"></div></div>
 <script>
 function post(u){return fetch(u,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json()})}
@@ -46,6 +47,15 @@ document.getElementById('tst').onclick=function(){
       }).catch(function(){})
     },2000)
   }).catch(function(){o.textContent='❌ Could not reach the server.';b.disabled=false})
+};
+document.getElementById('amc').onclick=function(){
+  var o=document.getElementById('amo'),b=this;b.disabled=true;o.innerHTML='<span class="mut">Checking every model... this can take up to 20 seconds.</span>';
+  post('/admin/checks/ai-models').then(function(j){
+    function e(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+    var order={ok:0,limit:1,bad:2,nokey:3},icon={ok:'✅ Active',limit:'⏳ Limit reached',bad:'❌ Not working',nokey:'⚪ No key'};
+    j.rows.sort(function(a,c){return order[a.state]-order[c.state]});
+    o.innerHTML=j.rows.map(function(r){return '<div style="padding:8px 0;border-top:1px solid var(--line,#2a3040)"><b>'+icon[r.state]+'</b> &nbsp; '+e(r.provider)+(r.model?' &middot; <code>'+e(r.model)+'</code> <span class="mut">('+r.tier+(r.ms?', '+r.ms+' ms':'')+')</span>':'')+(r.message?'<br><span class="mut" style="font-size:13px">'+e(r.message)+'</span>':'')+'</div>'}).join('');
+  }).catch(function(){o.textContent='Could not run the check. Try again.'}).then(function(){b.disabled=false});
 };
 document.getElementById('ast').onclick=function(){
   var o=document.getElementById('aout'),b=this;b.disabled=true;o.textContent='Asking...';
