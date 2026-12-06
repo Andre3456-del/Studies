@@ -132,7 +132,7 @@ module.exports = function register(app, ctx) {
   app.get('/settings/notifications', (req, res) => {
     if (!req.user) return res.redirect('/login?next=/settings/notifications');
     res.send(layout('Notifications', `<p class="mut"><a href="/settings">&larr; Settings</a></p><h1>Notifications</h1>
-<div class="card"><label class="swrow"><span><b>Notifications on this device</b><br><span class="mut" id="ntState" style="font-size:13px">Messages, calls, friend requests and new uploads.</span></span><input type="checkbox" role="switch" class="shsw" id="ntSw" aria-label="Notifications"></label></div>
+<div class="card"><label class="swrow"><span><b>Notifications on this device</b><br><span class="mut" id="ntState" style="font-size:13px">Messages, calls and new uploads.</span></span><input type="checkbox" role="switch" class="shsw" id="ntSw" aria-label="Notifications"></label></div>
 <script>(function(){var A=window.StudiesApp,sw=document.getElementById('ntSw'),st=document.getElementById('ntState');
 function cur(){try{if(A&&A.notifOn)return !!A.notifOn();if(A)return null;return window.Notification&&Notification.permission==='granted'}catch(e){return false}}
 function show(){var c=cur();if(c!==null)sw.checked=c;st.textContent=sw.checked?'On. You will be told about messages, calls and new uploads.':'Off. Turn it on to get messages, calls and new uploads.'}
