@@ -102,6 +102,7 @@ module.exports = function register(app, ctx) {
     if (reply.error) return res.status(400).json({ error: reply.error });
     const result = insertMedia(req.user.id, target, 'voice', req.file.buffer, req.file.mimetype, ms, null, reply.id);
     notifyNewMessage(req.user, target, '🎤 Voice note', result.id);
+    require('../lib/central_auto_reply').fire(req.user, target, '', { encryptMsg, notifyNewMessage }, { buf: req.file.buffer, mime: req.file.mimetype });
     res.json(result);
   });
   // Stickers: sent from your own sticker board; the picture is copied into the message so it never breaks if you later delete it.
