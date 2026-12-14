@@ -15,7 +15,7 @@ module.exports = function register(app, ctx) {
     const courses = db.prepare('SELECT id, name FROM courses ORDER BY name').all();
     const picked = db.prepare('SELECT course_id FROM lecturer_courses WHERE lecturer_id=?').all(u.id).map(r => r.course_id);
     const instList = institutionList(), uniKnown = u.university && instList.includes(u.university);
-    return layout('Finish setting up', `<div class="auth"><h1>A few details</h1><p class="mut">This goes to a full admin to verify you're really on staff at the institution you name.</p>${err ? `<p class="err">${esc(err)}</p>` : ''}
+    return layout('Finish setting up', `<div class="auth"><h1>A few details</h1>${err ? `<p class="err">${esc(err)}</p>` : ''}
 <form method="post" class="card">
 <input name="name" value="${esc(u.name || '')}" placeholder="Your name" required maxlength="80">
 <select name="university" id="uniSelect" required>
@@ -25,8 +25,8 @@ ${instList.concat([OTHER_UNI]).map(n => `<option value="${esc(n)}"${u.university
 <input name="university_other" id="uniOther" placeholder="Type your institution's name" maxlength="120" value="${!uniKnown ? esc(u.university || '') : ''}" style="${u.university && !uniKnown ? '' : 'display:none'}">
 <script>(function(){var s=document.getElementById('uniSelect'),o=document.getElementById('uniOther');function sync(){var other=s.value==='Other (type it in below)';o.style.display=other?'':'none';o.required=other}s.addEventListener('change',sync);sync()})()</script>
 <input name="reg_no" value="${esc(u.lecturer_reg_no || '')}" placeholder="Staff/registration number" maxlength="60">
-<label class="mut">Which course(s) do you teach? (pick any that already exist -- you can pick more than one)</label>
-<div style="max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0">${courses.map(c => `<label class="row" style="justify-content:flex-start;gap:8px;margin:4px 0;cursor:pointer"><input type="checkbox" name="course_id" value="${c.id}" style="width:auto"${picked.includes(c.id) ? ' checked' : ''}>${esc(c.name)}</label>`).join('') || '<p class="mut" style="margin:0">No courses listed yet -- add yours below.</p>'}</div>
+<label class="mut">Which course(s) do you teach?</label>
+<div style="max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0">${courses.map(c => `<label class="row" style="justify-content:flex-start;gap:8px;margin:4px 0;cursor:pointer"><input type="checkbox" name="course_id" value="${c.id}" style="width:auto"${picked.includes(c.id) ? ' checked' : ''}>${esc(c.name)}</label>`).join('') || '<p class="mut" style="margin:0">No courses yet.</p>'}</div>
 <input name="new_course" placeholder="Course not listed? Type its name" maxlength="120">
 <button>Submit for verification</button></form></div>`, u);
   }
@@ -85,7 +85,7 @@ ${p.kind === 'cbt' ? `<details style="min-width:120px"><summary class="link">CBT
     }).join('') || '<p class="mut">Nothing uploaded yet.</p>';
     const hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
     const first = esc(String(req.user.name || '').replace(/^(dr|prof|mr|mrs|ms|engr)\.?\s+/i, '').split(' ')[0] || 'Lecturer');
-    const recent = myPages.slice(0, 4).map(p => { const [icon, label] = ctx.KIND_META[p.kind] || ctx.KIND_META.html; return `<a class="lcc" href="/p/${p.slug}"><b>${icon} ${esc(p.title)}</b><span>${esc(p.course_name || '')} &middot; ${label}</span></a>`; }).join('') || '<p class="mut">Nothing uploaded yet. Tap "Upload a document" to start.</p>';
+    const recent = myPages.slice(0, 4).map(p => { const [icon, label] = ctx.KIND_META[p.kind] || ctx.KIND_META.html; return `<a class="lcc" href="/p/${p.slug}"><b>${icon} ${esc(p.title)}</b><span>${esc(p.course_name || '')} &middot; ${label}</span></a>`; }).join('') || '<p class="mut">Nothing uploaded yet.</p>';
     res.send(layout('Home', `<style>.lhx{background:linear-gradient(135deg,var(--accent,#6d5efc),#22c1c3);color:#fff;border-radius:20px;padding:22px 20px;margin:4px 0 16px}.lhx h1{margin:0 0 4px;font-size:24px;color:#fff}.lhx p{margin:0;opacity:.9}.lst{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.lst div{background:var(--card,rgba(127,127,127,.12));border-radius:16px;padding:14px 8px;text-align:center}.lst b{display:block;font-size:24px}.lst span{font-size:12px;opacity:.7}.lqa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.lqa a{display:block;text-decoration:none;color:inherit;background:var(--card,rgba(127,127,127,.12));border-radius:16px;padding:16px 14px;font-weight:600}.lqa a small{display:block;font-weight:400;opacity:.7;margin-top:4px}.lcc{display:block;text-decoration:none;color:inherit;background:var(--card,rgba(127,127,127,.12));border-radius:16px;padding:16px;margin-bottom:10px}.lcc b{display:block}.lcc span{font-size:13px;opacity:.7}</style><div class="lhx"><h1>${greet}, ${first} 👋</h1><p>${esc(req.user.university)}</p></div>
 ${req.query.msg ? `<p class="mut">${esc(req.query.msg)}</p>` : ''}
 <div class="lst"><div><b>${myCourses.length}</b><span>Courses</span></div><div><b>${myPages.length}</b><span>Uploads</span></div><div><b>${myPages.filter(p => p.kind === 'video').length}</b><span>Videos</span></div></div>
@@ -188,7 +188,7 @@ ${uploadForm}<h3>Your uploads (${myPages.length})</h3><div id="upList">${pagesLi
     res.send(layout('Edit upload', `<p class="mut"><a href="/lecturer/uploads">&larr; Back</a></p><h1 style="font-size:24px">${esc(p.title)}</h1>
 <form class="card" method="post" action="/lecturer/pages/${p.id}/edit" enctype="multipart/form-data">
 <input name="title" value="${esc(p.title)}" required maxlength="140"><input name="code" value="${esc(p.code || '')}" placeholder="Course code" maxlength="30">
-<label class="mut">Replace the file (optional -- leave blank to keep the current one)</label>
+<label class="mut">Replace the file</label>
 <input type="file" name="file" accept="${p.kind === 'pdf' ? '.pdf' : p.kind === 'doc' ? '.doc,.docx' : p.kind === 'video' ? 'video/*' : p.kind === 'image' ? 'image/png,image/jpeg' : '.html,.htm'}">
 ${p.kind === 'video' ? '<label class="mut">Or use a YouTube link instead</label><input name="video_url" placeholder="https://youtube.com/watch?v=...">' : ''}
 <details><summary>Departments</summary>${departmentCheckboxes(deptListOf(p))}</details>

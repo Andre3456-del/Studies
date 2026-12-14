@@ -20,7 +20,7 @@ CREATE INDEX IF NOT EXISTS news_comments_n ON news_comments(news_id, id)`);
   app.get('/news/saved', (req, res) => {
     if (!req.user) return res.redirect('/login?next=/news/saved');
     const rows = db.prepare("SELECT n.id,n.title,n.created_at FROM news_saves s JOIN news n ON n.id=s.news_id WHERE s.user_id=? AND n.status='approved' ORDER BY n.id DESC").all(req.user.id);
-    res.send(layout('Saved news', `<p class="mut"><a href="/news">&larr; News</a></p><h1>Saved</h1>${rows.length ? rows.map(n => `<a class="card" href="/news/${n.id}" style="display:block"><b>${esc(n.title)}</b><br><span class="mut" style="font-size:13px">${timeAgo(n.created_at)}</span></a>`).join('') : '<p class="mut">Nothing saved yet. Tap the bookmark on a post.</p>'}`, req.user));
+    res.send(layout('Saved news', `<p class="mut"><a href="/news">&larr; News</a></p><h1>Saved</h1>${rows.length ? rows.map(n => `<a class="card" href="/news/${n.id}" style="display:block"><b>${esc(n.title)}</b><br><span class="mut" style="font-size:13px">${timeAgo(n.created_at)}</span></a>`).join('') : '<p class="mut">Nothing saved yet.</p>'}`, req.user));
   });
 
   const commentsPage = (req, n, err = '') => {

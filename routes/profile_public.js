@@ -14,7 +14,7 @@ module.exports = function register(app, ctx) {
 <input type="file" name="image" id="shareImg" accept="image/*" style="display:none">
 <script>fetch(document.getElementById('shareImgPreview').src).then(function(r){return r.blob()}).then(function(b){var f=new File([b],'shared.${EXT[req.file.mimetype] || 'jpg'}',{type:'${req.file.mimetype}'});var dt=new DataTransfer();dt.items.add(f);document.getElementById('shareImg').files=dt.files})</script>` : '';
     res.send(layout('Share to News', `<p class="mut"><a href="/news">&larr; Back</a></p><h1 style="font-size:24px">Share to News</h1>
-<p class="mut">Finish this up and it'll go to a news admin for approval, same as posting from the News page.</p>
+
 <form class="card" method="post" action="/news" enctype="multipart/form-data">
 <input name="title" placeholder="Headline" required maxlength="140" value="${esc(title)}">
 <textarea name="body" required maxlength="2000000" style="width:100%;min-height:100px;font:inherit;padding:11px 13px;margin:6px 0;color:var(--fg);background:rgba(8,10,22,.65);border:1px solid var(--line);border-radius:10px">${esc(body)}</textarea>

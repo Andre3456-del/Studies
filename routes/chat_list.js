@@ -13,7 +13,7 @@ module.exports = function register(app, ctx) {
       const href = m.group_id ? `/chat/group/${m.group_id}` : `/chat/${other}`;
       const body = m.kind === 'text' || !m.kind ? esc(decryptMsg(m.body_enc, m.iv).slice(0, 300)) : snippetOf(m);
       return `<div class="card star-item" data-id="${m.id}"><a href="${href}" style="color:inherit;display:block"><b>${m.sender_id === me ? 'You' : esc(nameOf(m.sender_id))}</b> <span class="mut">&rsaquo; ${esc(where)} &middot; ${timeAgo(m.created_at)}</span><div style="margin-top:4px;white-space:pre-wrap;word-break:break-word">${body}</div></a><button type="button" class="link unstar" data-id="${m.id}">Remove star</button></div>`;
-    }).join('') || '<p class="mut">No starred messages yet. Press and hold a message in a chat, then tap the star.</p>';
+    }).join('') || '<p class="mut">No starred messages yet.</p>';
     res.send(layout('Starred messages', `<p class="mut" style="margin:0 0 4px"><a href="/chat">&larr; Chat</a></p><h1>Starred messages</h1>${items}<script>document.addEventListener('click',function(e){var b=e.target.closest('.unstar');if(!b)return;fetch('/api/messages/star',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:[Number(b.getAttribute('data-id'))],on:false})}).then(function(){var c=b.closest('.star-item');if(c)c.remove()})})</script>`, req.user));
   });
 

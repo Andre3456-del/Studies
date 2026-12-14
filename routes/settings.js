@@ -109,8 +109,8 @@ module.exports = function register(app, ctx) {
     if (!req.user) return res.redirect('/login?next=/settings/active-status');
     const hidden = !!db.prepare('SELECT hide_active FROM users WHERE id=?').get(req.user.id).hide_active;
     res.send(layout('Active status', `<p class="mut"><a href="/settings">&larr; Settings</a></p><h1>Active status</h1>
-<p class="mut">When this is on, your Studikins can see when you're online in chat. Turn it off to always appear offline to them.</p>
-<form method="post" action="/settings/active-status" class="card" id="actForm"><input type="hidden" name="hide" id="actHide" value="${hidden ? '0' : '1'}"><label class="swrow"><span><b>Show when I'm online</b><br><span class="mut" style="font-size:13px">${hidden ? 'Off. You always appear offline.' : 'On. Friends can see when you are online.'}</span></span><input type="checkbox" role="switch" class="shsw" id="actSw" aria-label="Show when I'm online"${hidden ? '' : ' checked'}></label></form><script>document.getElementById('actSw').onchange=function(){document.getElementById('actHide').value=this.checked?'0':'1';document.getElementById('actForm').submit()}</script>`, req.user));
+
+<form method="post" action="/settings/active-status" class="card" id="actForm"><input type="hidden" name="hide" id="actHide" value="${hidden ? '0' : '1'}"><label class="swrow"><span><b>Show when I'm online</b><br><span class="mut" style="font-size:13px">${hidden ? 'Off' : 'On'}</span></span><input type="checkbox" role="switch" class="shsw" id="actSw" aria-label="Show when I'm online"${hidden ? '' : ' checked'}></label></form><script>document.getElementById('actSw').onchange=function(){document.getElementById('actHide').value=this.checked?'0':'1';document.getElementById('actForm').submit()}</script>`, req.user));
   });
   app.post('/settings/active-status', (req, res) => {
     if (!req.user) return res.sendStatus(401);
@@ -132,13 +132,13 @@ module.exports = function register(app, ctx) {
   app.get('/settings/notifications', (req, res) => {
     if (!req.user) return res.redirect('/login?next=/settings/notifications');
     res.send(layout('Notifications', `<p class="mut"><a href="/settings">&larr; Settings</a></p><h1>Notifications</h1>
-<div class="card"><label class="swrow"><span><b>Notifications on this device</b><br><span class="mut" id="ntState" style="font-size:13px">Messages, calls and new uploads.</span></span><input type="checkbox" role="switch" class="shsw" id="ntSw" aria-label="Notifications"></label></div>
+<div class="card"><label class="swrow"><span><b>Notifications on this device</b><br><span class="mut" id="ntState" style="font-size:13px"></span></span><input type="checkbox" role="switch" class="shsw" id="ntSw" aria-label="Notifications"></label></div>
 <script>(function(){var A=window.StudiesApp,sw=document.getElementById('ntSw'),st=document.getElementById('ntState');
 function cur(){try{if(A&&A.notifOn)return !!A.notifOn();if(A)return null;return window.Notification&&Notification.permission==='granted'}catch(e){return false}}
 function show(){var c=cur();if(c!==null)sw.checked=c;st.textContent=sw.checked?'On. You will be told about messages, calls and new uploads.':'Off. Turn it on to get messages, calls and new uploads.'}
 sw.onchange=function(){if(sw.checked){if(A){A.notifications();setTimeout(show,1500)}else if(window.enablePush)window.enablePush().then(function(ok){if(!ok){sw.checked=false;alert('Notifications were not allowed. You can allow them in your browser settings.')}show()});else{sw.checked=false}}else{if(A){A.notifications()}else alert('To turn notifications off, use your browser settings for this site.');setTimeout(show,1500)}};
 show();document.addEventListener('visibilitychange',function(){setTimeout(show,500)});window.addEventListener('focus',function(){setTimeout(show,500)})})()</script>
-<div class="card" id="sndCard" hidden><h2 style="margin-top:0">Sounds</h2><p class="mut" style="margin:0 0 6px">Pick a sound for each kind of notification, and a ringing tone for calls.</p><div id="sndRows"></div></div>
+<div class="card" id="sndCard" hidden><h2 style="margin-top:0">Sounds</h2><div id="sndRows"></div></div>
 <style>.sndr{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid rgba(127,127,127,.25)}.sndr:first-child{border-top:0}.sndr .t{flex:1;min-width:0}.sndr .t span{display:block;font-size:13px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sndr button{padding:8px 12px}</style>
 <script>(function(){var A=window.StudiesApp;if(!A||!A.soundInfo)return;var L=[['messages','Chat messages'],['news','News'],['uploads','New uploads'],['general','Other notifications'],['calls','Call ringing tone']];
 function draw(){var n={};try{n=JSON.parse(A.soundInfo())}catch(e){}var h='';L.forEach(function(r){h+='<div class="sndr"><div class="t"><b>'+r[1]+'</b><span>'+(n[r[0]]||'')+'</span></div><button type="button" class="ghost" data-p="'+r[0]+'" aria-label="Play">&#9654;</button><button type="button" class="ghost" data-c="'+r[0]+'">Change</button></div>'});document.getElementById('sndRows').innerHTML=h;document.getElementById('sndCard').hidden=false}

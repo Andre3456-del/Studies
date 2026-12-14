@@ -27,15 +27,15 @@ D.addEventListener('change',function(){lv();ov()});
 })()</script>`;
     return `<label class="mut">Your name</label><input name="name" value="${esc(v.name || '')}" maxlength="80" required>
 ${lk.username ? lockedRow('Username', '@' + v.username) : `<label class="mut">Username</label><input name="username" id="unameInput" value="${esc(v.username || '')}" maxlength="21" placeholder="@yourname" autocapitalize="none" autocomplete="off" required>
-<p class="hint" id="unameHint">3 to 20 characters: letters, numbers, dots or underscores. Nobody else can have the same one, and friends will find you with it. ${lk.edit ? '' : '<b>You cannot change it later.</b>'}</p>`}
+<p class="hint" id="unameHint">${lk.edit ? '' : 'You cannot change it later.'}</p>`}
 ${lk.department ? lockedRow('Faculty', curFac || '-') + lockedRow('Department / course of study', v.department) : `<label class="mut">Faculty</label><select name="faculty" id="facSel"${student ? ' required' : ''}>${facOpts}</select>
 <label class="mut">Department / course of study</label><select name="department" id="deptSel"${student ? ' required' : ''}>${depOpts}</select>`}
 ${optRow}
 ${lk.level ? lockedRow('Level', v.level + ' level' + (v.graduated ? ' - Graduate' : '')) : `<label class="mut">Level</label><select name="level" id="lvlSel"${student ? ' required' : ''}>${levelOptions(v.level, v.department ? 'Choose your level...' : 'Choose your department first...', v.department)}</select>`}
-<p class="hint">${lk.edit ? 'Changing these changes which uploads you see.' : lockedBlock ? 'These are fixed once you have signed up. Your level moves up only when the school admin promotes students; if something is wrong, ask an admin.' : 'Your department and level decide which uploads you see. <b>You cannot change them later</b>, so choose carefully.'}</p>
+
 ${lk.university ? lockedRow('University', v.university) : `<label class="mut">University</label><input name="university" value="${esc(v.university || 'University of Uyo')}" maxlength="120"${student ? ' required' : ''}>`}
 <label class="mut">Position held in school (optional)</label><input name="position" value="${esc(v.position || '')}" maxlength="60" placeholder="e.g. Director of Socials">
-<p class="hint">If you add one, school authorities check it first. Once verified it shows beside your name.</p>${lk.department && lk.option ? '' : script}`;
+${lk.department && lk.option ? '' : script}`;
   }
   const UNAME_JS = `(function(){var i=document.getElementById('unameInput'),h=document.getElementById('unameHint'),t=null;if(!i)return;
 i.addEventListener('input',function(){clearTimeout(t);var v=i.value;t=setTimeout(function(){if(!v.replace(/^@+/,'').length)return;fetch('/api/username/check?u='+encodeURIComponent(v)).then(function(r){return r.json()}).then(function(j){h.textContent=j.message;h.className='hint '+(j.ok?'ok':'err')}).catch(function(){})},350)})})();`;
@@ -104,7 +104,7 @@ i.addEventListener('input',function(){clearTimeout(t);var v=i.value;t=setTimeout
     return '';
   }
   const welcomePage = (user, err, v) => layout('Welcome', `<div class="auth" style="max-width:520px"><h1>Welcome to Studies Hub</h1>
-<p class="mut">Tell us a little about yourself so we can show you the courses that are meant for you.</p>${err ? `<p class="err">${esc(err)}</p>` : ''}
+${err ? `<p class="err">${esc(err)}</p>` : ''}
 <form method="post" action="/welcome" class="card" id="welcomeForm" enctype="multipart/form-data">${profileFields(v, user.role === 'user', lockedOf(user))}
 <label class="mut">Profile picture</label><input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" ${user.avatar_mime ? '' : 'required'}><button>Save and continue</button></form></div>
 <script>${UNAME_JS}(function(){var f=document.getElementById('welcomeForm'),go=false;f.addEventListener('submit',function(e){if(go||!window.enablePush||!window.Notification||Notification.permission!=='default')return;e.preventDefault();go=true;var done=function(){f.submit()};window.enablePush().then(done,done)})})();</script>`, user, { noPushBar: true });

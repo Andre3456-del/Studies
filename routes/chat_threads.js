@@ -23,7 +23,7 @@ module.exports = function register(app, ctx) {
   function threadPage(req, res, { isGroup, convId, title, headHtml, bubbles, lastId, self }) {
     const script = CHAT_JS.replace('__CTYPE__', isGroup ? 'group' : 'dm').replace('__CID__', String(convId)).replace('__MY__', String(req.user.id));
     res.send(layout(title, `${MSG_SEL_BAR}${headHtml}
-${self ? '<style>.self-chat .tickwrap{display:none}</style>' : ''}<div id="thread" class="thread${self ? ' self-chat' : ''}"${self ? ' data-selfchat="1"' : ''} data-last-id="${lastId}">${bubbles || (self ? '<p class="mut hello">Notes, files and links to yourself. Only you can see this space.</p>' : '<p class="mut hello">Say hello 👋</p>')}</div>
+${self ? '<style>.self-chat .tickwrap{display:none}</style>' : ''}<div id="thread" class="thread${self ? ' self-chat' : ''}"${self ? ' data-selfchat="1"' : ''} data-last-id="${lastId}">${bubbles || (self ? '' : '<p class="mut hello">Say hello 👋</p>')}</div>
 <div id="panel" class="chat-panel" hidden><div id="pGrip" class="p-grip" aria-label="Drag up to make this taller"><i></i></div><div class="ptabs"><button type="button" class="ghost on" data-tab="emoji">😊 Emoji</button><button type="button" class="ghost" data-tab="stickers">Stickers</button></div>
 <div id="pEmoji" class="pbody"><div id="ecats" class="ecats"></div><div id="egrid" class="egrid"></div></div>
 <div id="pStickers" class="pbody" hidden><label class="btn ghost st-add">+ Add sticker(s)<input type="file" id="stFile" accept="image/png,image/webp,image/gif,image/jpeg" multiple></label>
@@ -63,7 +63,7 @@ ${self ? '<style>.self-chat .tickwrap{display:none}</style>' : ''}<div id="threa
     const bubbles = withUnreadDivider(rows, req.user.id, m => bubbleHtml(m, req.user.id, true));
     markRead(rows, req.user.id); clearUnreadMark(req.user.id, 'group', gid);
     const lastId = rows.length ? rows[rows.length - 1].id : 0;
-    const headHtml = `<div class="chat-head"><a href="/chat" class="topback" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></a><a href="/chat/group/${gid}/info" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none">${groupAvatarOr(g)}<div><b>${esc(g.name)}</b><br><span class="mut" id="chatPresence" style="font-size:12px">${members.length} members &middot; tap for group info</span></div></a></div>`;
+    const headHtml = `<div class="chat-head"><a href="/chat" class="topback" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></a><a href="/chat/group/${gid}/info" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none">${groupAvatarOr(g)}<div><b>${esc(g.name)}</b><br><span class="mut" id="chatPresence" style="font-size:12px">${members.length} members</span></div></a></div>`;
     threadPage(req, res, { isGroup: true, convId: gid, title: g.name, headHtml, bubbles, lastId });
   });
 

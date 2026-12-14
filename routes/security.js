@@ -13,7 +13,7 @@ module.exports = function register(app, ctx) {
 
 <div id="lkTime" hidden><p class="mut" style="margin:14px 0 0;font-size:13px">Lock the app</p><div class="lkchips"><button type="button" class="ghost" data-m="0">Right away</button><button type="button" class="ghost" data-m="1">1 minute</button><button type="button" class="ghost" data-m="3">3 minutes</button><button type="button" class="ghost" data-m="5">5 minutes</button></div></div></div>
 <form class="card" id="pwForm"><h2 style="margin-top:0">Change password</h2>
-<p class="mut">${needPw ? 'You stay logged in. The new password must be different from the old one.' : 'You signed up with Google, so you have no password yet. Set one here if you want one.'}</p>
+
 ${needPw ? '<input type="password" id="pwOld" placeholder="Current password" autocomplete="current-password" required style="margin-bottom:8px">' : ''}
 <input type="password" id="pwNew" placeholder="New password" autocomplete="new-password" required minlength="8" style="margin-bottom:8px">
 <input type="password" id="pwNew2" placeholder="New password again" autocomplete="new-password" required minlength="8" style="margin-bottom:10px">

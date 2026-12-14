@@ -10,7 +10,7 @@ module.exports = function register(app, ctx) {
     const n = db.prepare('SELECT COUNT(*) n FROM users WHERE verified=1').get().n;
     const msg = req.query.msg ? `<p class="pill">${esc(req.query.msg)}</p>` : '';
     res.send(layout('Site notices', `<p class="mut"><a href="/admin">&larr; Admin</a></p><h1>Site notices</h1>${msg}
-<p class="mut">Send a message to everyone by email and phone notification. ${n} verified member${n === 1 ? '' : 's'} will receive it. The Studies Hub logo is added for you.</p>
+
 <p class="mut">Your email service has a daily sending limit (Resend's free plan is about 100 a day). If you have more members than that, the rest will not be delivered until you upgrade the plan.</p>
 <form method="post" action="/admin/maintenance/start" class="card" onsubmit="return confirm('Send this to all ${n} members?')"><label class="mut">Title</label><input name="title" maxlength="80" required placeholder="What is this about?"><label class="mut">Message</label><textarea name="note" rows="8" maxlength="3000" required style="width:100%" placeholder="Write the message people will read"></textarea><button style="margin-top:8px">Send to everyone</button></form>`, req.user));
   });
@@ -29,7 +29,7 @@ module.exports = function register(app, ctx) {
       : `<div class="card"><b>${esc(u.name)}</b> ${u.username ? `<span class="mut">${atLink(u.username)}</span>` : ''}<br><span class="mut">${esc(ROLE_JOB[u.role] || '')}</span>
 <form method="post" action="/admin/team/${u.id}/role" class="row" style="gap:6px;margin-top:8px"><select name="role" style="width:auto">${roleOpts(u.role, true)}</select><button>Save</button></form></div>`).join('');
     res.send(layout('Admin team', `<p class="mut"><a href="/admin">&larr; Admin</a></p><h1>Admin team</h1>${req.query.msg ? `<p class="mut">${esc(req.query.msg)}</p>` : ''}
-<p class="mut" style="margin-top:0">Give someone a job by their @username. Each role only opens the tools for that job. They stay on the team until you change their role here.</p>
+
 <form class="card" method="post" action="/admin/team/appoint"><label class="mut">@username or email</label><input name="who" placeholder="@username" required maxlength="120" autocapitalize="none" autocomplete="off">
 <label class="mut">Role</label><select name="role">${roleOpts('news', false)}</select><button>Appoint</button></form>
 <h3>Roles</h3>${TEAM_ROLES.map(r => `<p class="mut" style="margin:2px 0"><b>${esc(ROLE_LABEL[r])}</b> &mdash; ${esc(ROLE_JOB[r] || '')}</p>`).join('')}

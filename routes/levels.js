@@ -34,16 +34,16 @@ module.exports = function register(app, ctx) {
     const log = db.prepare("SELECT l.*, u.name FROM level_log l LEFT JOIN users u ON u.id=l.by_user ORDER BY l.id DESC LIMIT 8").all();
     const helpers = isCentral(req.user) ? db.prepare("SELECT id,name,username,email FROM users WHERE can_promote=1 ORDER BY name").all() : [];
     res.send(layout('Level promotion', `<p class="mut"><a href="${can.anyAdmin(req.user) ? '/admin' : '/settings'}">&larr; Back</a></p><h1>Level promotion</h1>${msg}
-<p class="mut">Students cannot change their own level, department or username. A level only moves when it is done here.</p>
+
 <div class="card"><p class="mut" style="margin:0 0 8px">${counts}</p>
 <form method="post" action="/admin/levels/advance" id="advForm">
 <label class="mut">Department</label><select name="department"><option value="">Every department</option>${depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>
 <label class="mut">Which level moves up</label><select name="level"><option value="">Every level (100&rarr;200, 200&rarr;300 ...)</option>${LEVELS.map(l => `<option value="${l}">Only ${l} level &rarr; ${l + 100 <= 500 ? l + 100 : 'graduates'}</option>`).join('')}</select>
 <button style="margin-top:10px">Move students up one level</button></form>
-<p class="hint">A student already at their department's last level (500, or 400 where you set it so) is flagged as a <b>graduate</b> instead of moving up. This cannot be undone, so check the choice above before you press the button.</p></div>
+</div>
 ${isCentral(req.user) ? (() => { const cur = SEM.getCurrent(db); return `<h3>Semester</h3><div class="card"><p style="margin:0 0 6px">Now showing: <b>${SEM.semesterName(cur)}</b></p><p class="mut" style="margin:0 0 8px">Students only see uploads for the current semester. The course code decides it: the middle digit of a code like GST 1<b>2</b>1 is the semester. An upload with no course code shows in both.</p>
 <form method="post" action="/admin/semester/advance" onsubmit="return confirm('${cur === 1 ? 'Open second semester? First semester uploads will be hidden from students.' : 'End the session? Second semester uploads will be hidden, first semester opens again, and EVERY student moves up one level. This cannot be undone.'}')"><button>${cur === 1 ? 'Move everyone to second semester' : 'Start new session: first semester + move everyone up a level'}</button></form></div>`; })() : ''}
-${isCentral(req.user) ? `<h3>People allowed to promote students</h3><p class="mut" style="margin-top:0">Only you (the central admin) can add or remove them.</p>
+${isCentral(req.user) ? `<h3>People allowed to promote students</h3>
 ${helpers.length ? helpers.map(h => `<div class="card row" style="align-items:center"><span style="flex:1"><b>${esc(h.name)}</b> <span class="mut">${h.username ? '@' + esc(h.username) : esc(h.email)}</span></span><form method="post" action="/admin/levels/promoters/${h.id}/remove"><button class="link">Remove</button></form></div>`).join('') : '<p class="mut">Nobody else yet.</p>'}
 <form method="post" action="/admin/levels/promoters/add" class="card row" style="align-items:center"><input name="who" placeholder="@username or email of the person" required style="flex:1"><button>Allow</button></form>` : ''}
 <h3>Recent promotions</h3>${log.length ? log.map(l => `<p class="mut" style="margin:4px 0">${timeAgo(l.at)}: <b>${esc(l.name || 'Admin')}</b> moved ${l.moved} student${l.moved === 1 ? '' : 's'} up${l.department ? ' in ' + esc(l.department) : ''}${l.from_level ? ' from ' + l.from_level + ' level' : ''}.</p>`).join('') : '<p class="mut">Nothing yet.</p>'}
@@ -163,7 +163,7 @@ ${helpers.length ? helpers.map(h => `<div class="card row" style="align-items:ce
 <form class="card" method="post" action="/admin/news/${n.id}/edit" enctype="multipart/form-data">
 <input name="title" value="${esc(n.title)}" required maxlength="140">
 <input type="file" name="image" accept="image/*" data-prev="nwPrev" style="padding:9px 0">
-<p class="hint">Choose a picture only if you want to replace the current one.</p>
+
 <textarea name="body" required maxlength="2000000" style="width:100%;min-height:120px;font:inherit;padding:11px 13px;margin:6px 0;color:var(--fg);background:rgba(8,10,22,.65);border:1px solid var(--line);border-radius:10px">${esc(n.body)}</textarea>
 <button>Save changes</button></form>`, req.user));
   });

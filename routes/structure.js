@@ -36,7 +36,7 @@ ${depts.filter(d => d.faculty === f).map(d => `<div style="margin-top:10px;paddi
 <div class="row" style="gap:6px;margin-top:6px"><form method="post" action="/admin/structure/course/${c.id}/merge" class="row" style="gap:6px"><select name="into" style="width:auto"><option value="">Move everything into&hellip;</option>${courses.filter(o => o.id !== c.id).map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select><button class="link">Merge</button></form>
 <form method="post" action="/admin/structure/course/${c.id}/delete" onsubmit="return confirm('Delete this course? Lecturers lose it from their list and its uploads become unfiled.')"><button class="link">Delete</button></form></div></div>`).join('');
     res.send(layout('Site structure', `<p class="mut"><a href="/admin">&larr; Admin</a></p><h1>Site structure</h1>${req.query.msg ? `<p class="mut">${esc(req.query.msg)}</p>` : ''}${facList}
-<p class="mut" style="margin-top:0">Changing a name here changes it for everyone it is attached to.</p>
+
 <details id="faculties" class="card" open><summary style="cursor:pointer;font-weight:600">Faculties &amp; departments (${depts.length})</summary>
 <form class="card row" method="post" action="/admin/structure/department/add" style="gap:6px;margin-top:10px"><input name="name" placeholder="New department" required maxlength="120" style="flex:2;min-width:160px"><input name="faculty" list="facList" placeholder="Faculty" required maxlength="80" style="flex:1;min-width:130px"><button>Add</button></form>${deptHtml}</details>
 <script>(function(){var h=location.hash.slice(1),d=h&&document.getElementById(h);if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView()}})()</script>`, req.user));

@@ -2193,7 +2193,7 @@ ${require('./lib/ui_theme').js}</body></html>`;
 const authForm = (kind, err = '', next = '') => {
   const login = kind === 'login';
   return layout(login ? 'Log in' : 'Sign up', `<div class="auth"><h1>${login ? 'Welcome back' : 'Create your account'}</h1>
-<p class="mut">${login ? 'Log in to open members-only pages.' : 'It is free. We will email you a link to confirm your address.'}</p>${err ? `<p class="err">${esc(err)}</p>` : ''}
+${err ? `<p class="err">${esc(err)}</p>` : ''}
 <form method="post" class="card">${next ? `<input type="hidden" name="next" value="${esc(next)}">` : ''}
 ${login ? '' : '<input name="name" placeholder="Your name" required maxlength="80">'}
 <input name="email" type="email" placeholder="Email address" required>
@@ -2205,7 +2205,7 @@ ${login ? `<a class="btn ghost" style="display:block;text-align:center;margin:8p
 <p class="mut">${login ? 'New here? <a href="/signup">Create an account</a>' : 'Already registered? <a href="/login">Log in</a>'}</p></div>`);
 };
 
-const forgotForm = (err = '') => layout('Forgot password', `<div class="auth"><h1>Reset your password</h1><p class="mut">Enter your email and we will send a 6-digit code.</p>${err ? `<p class="err">${esc(err)}</p>` : ''}
+const forgotForm = (err = '') => layout('Forgot password', `<div class="auth"><h1>Reset your password</h1>${err ? `<p class="err">${esc(err)}</p>` : ''}
 <form method="post" class="card"><input name="email" type="email" placeholder="Email address" required><button>Send code</button></form>
 <p class="mut"><a href="/login">Back to log in</a></p></div>`, null);
 

@@ -33,12 +33,12 @@ module.exports = function register(app, ctx) {
 <p>Lecturers can register, sign in, manage their linked courses, and share learning materials with students through Studies Hub.</p>
 <div class="card">
 <h2>New lecturer?</h2>
-<p class="mut">Create a lecturer account and complete your institution details. A full admin must verify your lecturer status before uploads are enabled.</p>
+
 <a class="btn" href="/lecturer/signup">Register as a lecturer</a>
 </div>
 <div class="card">
 <h2>Already registered?</h2>
-<p class="mut">Sign in to continue to your lecturer courses and uploads.</p>
+
 <a class="btn ghost" href="/lecturer/login">Lecturer log in</a>
 </div>
 <p class="mut">Students should use the regular <a href="/signup">student sign-up</a>.</p>

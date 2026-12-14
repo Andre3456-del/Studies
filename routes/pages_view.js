@@ -12,7 +12,7 @@ module.exports = function register(app, ctx) {
     // Saved offline belongs to the app only; the website never shows it.
     if (!inApp(req)) return res.redirect('/settings');
     res.send(layout('Saved', `<p class="mut"><a href="/dashboard">&larr; Home</a></p><h1>Saved</h1>
-<p class="mut">Saved materials live inside the Studies Hub app only, like downloads in a video app. You can open them with no internet, but you cannot take them out of the app. Saving runs in the background, so you can leave this page or the app.</p>
+
 <h3>Saved materials</h3>
 <div id="savedList"><p class="mut">Loading&hellip;</p></div>
 <div class="card"><label class="swrow"><span><b>Save all materials</b><br><span class="mut" id="autoInfo" style="font-size:13px"></span></span><input type="checkbox" role="switch" class="shsw" id="autoSw" aria-label="Save all materials"></label></div>

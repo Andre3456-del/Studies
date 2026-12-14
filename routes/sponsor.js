@@ -50,7 +50,7 @@ ${area('body', v.body, 'Describe it')}
 <label class="mut">Start date</label><input type="date" name="start_date" id="sponsorStart" required value="${esc(v.start_date || '')}">
 <label class="mut">End date</label><input type="date" name="end_date" id="sponsorEnd" required value="${esc(v.end_date || '')}">
 <p class="pill" id="sponsorBill" style="margin:8px 0">Pick your dates</p>
-<button id="sponsorGo">Continue to payment</button><p class="mut" id="sponsorWait" style="display:none;margin:8px 0 0">Uploading… please wait, big videos take a little while.</p>
+<button id="sponsorGo">Continue to payment</button><p class="mut" id="sponsorWait" style="display:none;margin:8px 0 0">Uploading…</p>
 </form>
 <script>(function(){
   var sd=document.getElementById('sponsorStart'),ed=document.getElementById('sponsorEnd'),bp=document.getElementById('sponsorBill'),rate=${P.sponsor()};
@@ -122,7 +122,7 @@ ${s.status === 'approved' ? `<a class="btn" href="${b}/edit" style="display:bloc
     function editForm(req, s, err = '') {
       const has = s.media_data || s.image_data;
       return layout('Edit your sponsor post', `<p class="mut"><a href="${baseOf(s)}">&larr; Back</a></p><h1>Edit your sponsor post</h1>
-${s.status === 'approved' ? '<p class="mut">This is already live -- changes show right away, no need to pay again.</p>' : ''}${err ? `<p class="err">${esc(err)}</p>` : ''}
+${s.status === 'approved' ? '' : ''}${err ? `<p class="err">${esc(err)}</p>` : ''}
 <form class="card" method="post" action="${baseOf(s)}/edit" enctype="multipart/form-data">
 <input name="title" value="${esc(s.title)}" required maxlength="140">
 ${area('body', s.body, 'Describe it')}
