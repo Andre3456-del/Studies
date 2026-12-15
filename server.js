@@ -489,7 +489,7 @@ function limited(key, max, ms) { // true when `key` has already used up `max` hi
   if (hits.length >= max) { buckets.set(key, hits); return true; }
   hits.push(now); buckets.set(key, hits); return false;
 }
-const CHAT_HTML = require('./lib/ai_panel').html;
+const CHAT_HTML = require('./lib/ai_panel').worker;
 
 // ---------- helpers ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1796,7 +1796,8 @@ const CSS_FINAL = require('./lib/ui_theme').withAuto(deviceCss(CSS) + require('.
 
 
 const canLecturerAdmin = u => !!u && (isCentral(u) || (!!u.lp_inst && u.uni_role !== 'full'));
-const navItems = (user, badge = 0, mode = '') => user ? (user.role === 'uniadmin' && mode !== 'lecturer-admin' ? [
+const navItems = (...a) => { const r = navItems0(...a); if (r.length < 3 || r.some(i => i.href.startsWith('/uni'))) return r; r.splice(3, 0, { href: '/assistant', icon: '✨', label: 'AI' }); return r; };
+const navItems0 = (user, badge = 0, mode = '') => user ? (user.role === 'uniadmin' && mode !== 'lecturer-admin' ? [
   { href: '/uni', icon: '🏫', label: 'University home' },
   { href: '/uni?tab=students', icon: '🎓', label: 'Students' },
   { href: '/uni?tab=lecturers', icon: '👨‍🏫', label: 'Lecturers' },
@@ -1830,6 +1831,7 @@ const ICON_PATHS = {
   news: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
   chat: '<path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4A8 8 0 1 1 20 12z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  ai: '<path d="M10 3l1.9 5.6L17.5 10.5l-5.6 1.9L10 18l-1.9-5.6L2.5 10.5l5.6-1.9z"/><path d="M18 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/>',
   admin: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
   uni: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>',
   cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>',
@@ -1921,6 +1923,7 @@ const iconKey = i => {
   if (h === '/dashboard' || h === '/') return 'home';
   if (h.startsWith('/uni/news') || h.startsWith('/news')) return 'news';
   if (h.startsWith('/chat')) return 'chat';
+  if (h.startsWith('/assistant')) return 'ai';
   if (h.startsWith('/uni/uploads') || h.includes('tab=uploads')) return 'upload';
   if (h.startsWith('/uni/support')) return 'help';
   if (h.includes('tab=students')) return 'cap';
@@ -1992,7 +1995,7 @@ const layoutRaw = (title, body, user, opts = {}) => {
     : `<a class="drawer-item ds-li" href="/login"><span>${ico('login')}</span>Log in</a><a class="drawer-item ds-su" href="/signup"><span>${ico('signup')}</span>Sign up</a><a class="drawer-item lap-only" href="/login" aria-label="Log in with your phone"><span>${ico('profile')}</span>Log in</a>`;
   // Phones get a bottom tab bar for the main places (laptops use the always-open menu on the left instead).
   const tabItems = user && !opts.hideTop ? navItems(user, badge, opts.mode).filter(i => !i.href.includes('?')).slice(0, 3) : [];
-  const tabbar = tabItems.length ? `<div class="tabbar" id="tabbar">${tabItems.map(i => `<a href="${i.href}" data-h="${i.href}" aria-label="${esc(i.label)}" data-tip="${esc(i.label)}">${ico(iconKey(i))}${i.badge > 0 ? `<b class="nbadge">${badgeText(i.badge)}</b>` : ''}</a>`).join('')}<button type="button" id="tabMenu" aria-label="Menu" data-tip="Menu">${ico('menu')}</button></div><script>(function(){var p=location.pathname,bar=document.getElementById('tabbar'),as=bar.querySelectorAll('a'),best=null;[].forEach.call(as,function(a){var h=a.getAttribute('data-h');if(p===h||(h.length>1&&p.indexOf(h+'/')===0))best=a});if(best)best.className='on';
+  const tabbar = tabItems.length ? `<div class="tabbar" id="tabbar">${tabItems.map(i => `<a href="${i.href}" data-h="${i.href}" aria-label="${esc(i.label)}" data-tip="${esc(i.label)}">${ico(iconKey(i))}${i.badge > 0 ? `<b class="nbadge">${badgeText(i.badge)}</b>` : ''}</a>`).reduce((s, x, k) => s + (k === 2 ? `<a class="tabai" href="/assistant" data-h="/assistant" aria-label="AI" data-tip="AI">${ico('ai')}</a>` : '') + x, '')}<button type="button" id="tabMenu" aria-label="Menu" data-tip="Menu">${ico('menu')}</button></div><script>(function(){var p=location.pathname,bar=document.getElementById('tabbar'),as=bar.querySelectorAll('a'),best=null;[].forEach.call(as,function(a){var h=a.getAttribute('data-h');if(p===h||(h.length>1&&p.indexOf(h+'/')===0))best=a});if(best)best.className='on';
 var lp=false,t=null,tip=null;function hide(){if(tip){tip.remove();tip=null}}
 function show(el){hide();tip=document.createElement('div');tip.className='tabtip';tip.textContent=el.getAttribute('data-tip');document.body.appendChild(tip);var r=el.getBoundingClientRect();tip.style.left=Math.min(Math.max(8,r.left+r.width/2-tip.offsetWidth/2),innerWidth-tip.offsetWidth-8)+'px';tip.style.bottom=(innerHeight-r.top+8)+'px';setTimeout(hide,1400)}
 [].forEach.call(bar.children,function(el){el.addEventListener('pointerdown',function(){lp=false;clearTimeout(t);t=setTimeout(function(){lp=true;show(el)},420)});['pointerup','pointercancel','pointerleave'].forEach(function(n){el.addEventListener(n,function(){clearTimeout(t)})});el.addEventListener('contextmenu',function(e){e.preventDefault()});el.addEventListener('click',function(e){if(lp){e.preventDefault();e.stopPropagation();lp=false}},true)});
@@ -2016,7 +2019,7 @@ ${drawerNav}
 </nav>
 <div id="drawerArrows" class="drawer-arrows"><button type="button" id="drawerUp" aria-label="Scroll the menu up" title="Scroll up">&#9650;</button><button type="button" id="drawerDown" aria-label="Scroll the menu down" title="Scroll down">&#9660;</button></div>
 ${user && !opts.hideTop ? '<aside id="pane" class="pane"><div class="pane-head" id="paneHead"></div><div class="pane-body" id="paneBody"></div></aside>' : ''}<header class="top"${opts.hideTop ? ' hidden' : ''}><button id="drawerOpen" class="menu-btn" aria-label="Open menu">&#9776;${badge > 0 ? `<span class="mbadge">${badgeText(badge)}</span>` : ''}</button><a class="brand" href="${user ? '/dashboard' : '/'}">${esc(topTitle(title))}</a></header>
-<main>${user && !opts.noPushBar ? '<div id="pushBar" class="pushbar" hidden><span>Turn on notifications to get incoming calls (even when the site is closed), new messages, open the correct conversation quickly, and see friend requests and new uploads.</span><button id="pushYes" type="button">Turn on</button><button id="pushNo" type="button" class="ghost">Not now</button></div>' : ''}${body}</main>${opts.footer && !user ? `<footer class="site-foot"><span>&copy; ${new Date().getFullYear()} Studies Hub</span><span class="site-foot-links"><a href="/guides">Study guides</a><a href="/lecturers">For lecturers</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></span></footer>` : ''}${user && !opts.noAI ? (AI ? CHAT_HTML : require('./lib/help_desk').widget) : ''}
+<main>${user && !opts.noPushBar ? '<div id="pushBar" class="pushbar" hidden><span>Turn on notifications to get incoming calls (even when the site is closed), new messages, open the correct conversation quickly, and see friend requests and new uploads.</span><button id="pushYes" type="button">Turn on</button><button id="pushNo" type="button" class="ghost">Not now</button></div>' : ''}${body}</main>${opts.footer && !user ? `<footer class="site-foot"><span>&copy; ${new Date().getFullYear()} Studies Hub</span><span class="site-foot-links"><a href="/guides">Study guides</a><a href="/lecturers">For lecturers</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></span></footer>` : ''}${user && !opts.noAI ? CHAT_HTML : ''}
 <script>(function(){if(innerWidth<1024||window.top!==window.self||document.documentElement.getAttribute('data-dev')==='phone')return;
 document.querySelectorAll('.drawer-item').forEach(function(a){a.title=a.textContent.trim()});
 var pane=document.getElementById('pane'),main=document.querySelector('main');if(!pane||!main)return;
