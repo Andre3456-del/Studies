@@ -16,7 +16,7 @@ module.exports = function register(app, ctx) {
     const phones = fcm.phones(req.user.id);
     const aiOn = !!(process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY || process.env.DEEPSEEK_API_KEY || process.env.GROQ_API_KEY || process.env.ANTHROPIC_API_KEY);
     const aiName = process.env.GROQ_API_KEY ? 'Groq' : process.env.OPENAI_API_KEY ? 'OpenAI' : (process.env.OPENROUTER_API_KEY || /^sk-or-/.test(process.env.DEEPSEEK_API_KEY || '')) ? 'OpenRouter' : process.env.DEEPSEEK_API_KEY ? 'DeepSeek' : process.env.GROQ_API_KEY ? 'Groq' : process.env.ANTHROPIC_API_KEY ? 'Claude' : [['Cerebras', process.env.CEREBRAS_API_KEY], ['NVIDIA', process.env.NVIDIA_API_KEY], ['Cloudflare', process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID], ['GitHub Models', process.env.GITHUB_MODELS_TOKEN], ['Gemini', process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY], ['Mistral', process.env.MISTRAL_API_KEY]].filter(x => x[1]).map(x => x[0])[0] || '';
-    res.send(layout('Checks', `<p class="mut"><a href="/admin">&larr; Admin</a></p><h1>Connection checks</h1>
+    res.send(require('../lib/control').frame(layout, req.user, '/admin/checks', 'Connections', `
 ${row('Firebase key (notifications and ringing calls)', !!f.ok, f.ok ? 'Google accepted the key for project ' + f.project + '.' : f.error || 'Not set. Add the Railway variable FIREBASE_SERVICE_ACCOUNT.')}
 ${row('Phones registered for notifications', fcm.count() > 0, fcm.count() + ' phone(s) in total, ' + phones.length + ' on your account' + (phones.length ? ' (' + phones.map(p => p.id + '… last heard ' + ago(p.seen)).join('; ') + ')' : '') + '. A phone registers when someone opens the Android app while logged in.')}
 ${row('Google sign-in inside the app', ctx.APP_GOOGLE_IDS.length > 0, ctx.APP_GOOGLE_IDS.length ? ctx.APP_GOOGLE_IDS.length + ' Google app ID(s) loaded.' : 'No Google app ID found.')}
@@ -26,7 +26,6 @@ ${row('Assistant voice notes', !!(process.env.GROQ_API_KEY || process.env.OPENAI
 ${row('Telegram bot', !!process.env.TELEGRAM_BOT_TOKEN, process.env.TELEGRAM_BOT_TOKEN ? 'Bot token is set. The site connects the bot to Telegram by itself when it starts.' : 'No bot yet. Create one with @BotFather in Telegram and add TELEGRAM_BOT_TOKEN in Railway.')}
 <div class="card"><b>Send a test notification to my phone</b><button type="button" id="tst">Send test</button><div id="tout" class="mut" style="white-space:pre-wrap;font-size:14px;margin-top:8px"></div></div>
 <div class="card"><b>Assistant library</b><a class="btn" href="/admin/ai/knowledge">Open the library</a></div>
-<div class="card"><b>Platform Revenue Analytics</b><a class="btn" href="/admin/revenue">Open the revenue page</a></div>
 <div class="card"><b>Check all models</b><button type="button" id="amc">Check all models</button><div id="amo" style="margin-top:10px"></div></div>
 <div class="card"><b>Test the assistant</b><button type="button" id="ast">Test assistant</button><div id="aout" class="mut" style="white-space:pre-wrap;font-size:14px;margin-top:8px"></div></div>
 <script>
@@ -61,7 +60,7 @@ document.getElementById('ast').onclick=function(){
   var o=document.getElementById('aout'),b=this;b.disabled=true;o.textContent='Asking...';
   post('/admin/checks/ai').then(function(j){o.textContent=j.ok?'✅ '+j.provider+' ('+j.model+') answered: '+j.reply:'❌ '+(j.provider?j.provider+' ('+j.model+') said: ':'')+(j.error||'No answer.');b.disabled=false}).catch(function(){o.textContent='❌ Could not reach the server.';b.disabled=false})
 };
-</script>`, req.user));
+</script>`, esc));
   });
   app.post('/admin/checks/test', async (req, res) => {
     if (!admin(req)) return res.sendStatus(403);
