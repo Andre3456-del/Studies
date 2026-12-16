@@ -14,7 +14,7 @@ module.exports = function register(app, ctx) {
   app.get('/admin/pages/:id/edit', pagesAdmin, (req, res) => {
     const p = find(req, res); if (!p) return;
     const own = isCentral(req.user), ngn = (p.price_kobo || P.defKobo(p.kind)) / 100;
-    const money = own ? `<label class="mut">Payment</label><label><input type="radio" name="paid" value="0"${p.paid ? '' : ' checked'}> Free to view</label><br><label><input type="radio" name="paid" value="1"${p.paid ? ' checked' : ''}> People pay to view</label>
+    const money = own ? `<label class="mut">Payment</label><label><input type="radio" name="paid" value="0"${p.paid ? '' : ' checked'}> Open to view</label><br><label><input type="radio" name="paid" value="1"${p.paid ? ' checked' : ''}> People pay to view</label>
 <label class="mut">Price in naira (used when payment is on)</label><input name="price" type="number" min="1" max="10000000" step="1" value="${ngn}">` : '<p class="mut">Only the owner can set a price.</p>';
     const cbt = p.kind === 'cbt' ? `<p><a class="btn" href="/cbt/${p.id}/settings">CBT settings (practice or test, time, open and close)</a> <a class="btn ghost" href="/admin/pages/${p.id}/results">Results</a></p>` : '';
     const swap = p.kind === 'video'

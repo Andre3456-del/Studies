@@ -2245,7 +2245,7 @@ try{var es=new EventSource('/api/live'),was=false;es.onmessage=onEv;es.onerror=f
 document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
 window.addEventListener('shnet',refresh);
 setInterval(function(){if(pend&&ok())refresh()},4000)})();`;
-app.get('/', (req, res, next) => req.user ? res.redirect('/dashboard') : !inApp(req) ? next() : res.send(layout('Studies Hub', newsFeedBody(req, true), req.user, { headExtra: ADSENSE_HEAD, description: 'Studies Hub is a free study platform for Nigerian university students: course materials, past questions, timetables, campus news and student chats.' })));
+app.get('/', (req, res, next) => req.user ? res.redirect('/dashboard') : !inApp(req) ? next() : res.send(layout('Studies Hub', newsFeedBody(req, true), req.user, { headExtra: ADSENSE_HEAD, description: 'Studies Hub is a study platform for Nigerian university students: course materials, past questions, timetables, campus news and student chats.' })));
 
 app.get('/browse', (req, res) => {
   const pages = db.prepare('SELECT slug,title,members_only,kind,paid,price_kobo,dept,level,author_id,course_id,semester,university FROM pages ORDER BY id DESC').all().filter(p => sortedFor(p, req.user));

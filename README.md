@@ -83,7 +83,7 @@ archive/             old files kept for reference, not used by the site
 ## What is inside
 
 - **Home (`/`) is the news feed** for anyone not logged in — just the news cards, nothing else, no share form. **Logging in takes you straight to your Dashboard.**
-- **Dashboard (`/dashboard`):** your greeting, then picture previews of every upload sorted for you — split into **Available to you** (free, plus anything you've paid for) and, only if you have any, **Locked — pay to view** (CBT practice you haven't unlocked yet).
+- **Dashboard (`/dashboard`):** your greeting, then picture previews of every upload sorted for you — split into **Available to you** (open, plus anything you've paid for) and, only if you have any, **Locked — pay to view** (CBT practice you haven't unlocked yet).
 - **Sign-up details (`/welcome`):** right after verifying their email (or signing in with Google), a student is asked for a **username**, **university**, **department** and **level**; anyone can also claim a **position** (e.g. "Director of Socials"), which a full admin checks before it shows next to their name. Nothing else on the site is reachable until this is filled in. Staff accounts (any admin role) only need a username.
 - **Sorted uploads:** every upload is either for *everyone*, for one or several *departments* (tick as many as apply when uploading), for one *level*, or both. A student only ever sees what matches their own department and level. Course-code levels are auto-detected from the title (`GST 121` → 100 level) or can be set by hand. Change who an existing upload is for any time from `/admin`.
 - **Pages:** upload HTML files, PDFs, Word documents, YouTube videos or CBT (quiz) HTML in `/admin`. Each page lives at `/p/<name>`, open to everyone, members-only, or sorted to a department/level.
@@ -254,7 +254,7 @@ A completely separate side of the site, for teaching staff -- not students.
 
 ## Paid content: CBT only (Flutterwave, with bank transfer as the fallback)
 
-Only CBT (quiz) uploads can be marked "Payment to view" — everything else is always free, and **sponsor posts** are paid the same way. Add your Flutterwave keys in Variables and a **"Pay now"** button opens Flutterwave's checkout (card, bank transfer, USSD):
+Only CBT (quiz) uploads can be marked "Payment to view" — everything else is always open to all, and **sponsor posts** are paid the same way. Add your Flutterwave keys in Variables and a **"Pay now"** button opens Flutterwave's checkout (card, bank transfer, USSD):
 
 ```
 FLUTTERWAVE_PUBLIC_KEY=FLWPUBK-...

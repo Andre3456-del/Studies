@@ -126,7 +126,7 @@ ${ck ? `<div id="videoField" style="display:none"><input name="video_url" placeh
 <label class="hint" style="display:block;margin-top:8px">Who is this for?</label>
 <details><summary>Departments</summary>${departmentCheckboxes(UP.get(db, req.user).dept)}</details>
 <select name="level">${UP.levels(db, req.user, LEVELS, true)}</select>
-${cf ? `<div id="payField" style="display:none"><label><input type="radio" name="visibility" value="normal" checked> Free to view</label> <label style="margin-left:14px"><input type="radio" name="visibility" value="paid"> Payment to view (₦${P.cbt()})</label><p class="hint">Only CBT uploads can be pay-to-view.</p></div>` : ''}
+${cf ? `<div id="payField" style="display:none"><label><input type="radio" name="visibility" value="normal" checked> Open to view</label> <label style="margin-left:14px"><input type="radio" name="visibility" value="paid"> Payment to view (₦${P.cbt()})</label><p class="hint">Only CBT uploads can be pay-to-view.</p></div>` : ''}
 ${semesterField(UP.get(db, req.user).semester)}
 <button>Upload</button></form>
 ${ck ? `<script>(function(){var k=document.getElementById('kindSelect'),f=document.getElementById('fileField'),v=document.getElementById('videoField'),fi=f.querySelector('input'),pf=document.getElementById('payField');function sync(){var isVideo=k.value==='video',isImg=k.value==='image';if(pf)pf.style.display=k.value==='cbt'?'':'none';v.style.display=isVideo?'':'none';fi.required=!isVideo;fi.accept=isVideo?'video/*':isImg?'image/png,image/jpeg,.png,.jpg,.jpeg':k.value==='pdf'?'.pdf':k.value==='doc'?'.doc,.docx':'.html,.htm,text/html'}k.addEventListener('change',sync);sync()})()</script>
