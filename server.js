@@ -1957,6 +1957,7 @@ if(bar&&window.Notification&&window.PushManager&&Notification.permission==='defa
 // The name shown at the top of each page (like WhatsApp): the page's own name, or "Studies Hub" on the home/dashboard.
 function topTitle(title) {
   const t = String(title || '').replace(/\s*[|\-\u2013\u2014]\s*Studies Hub\s*$/i, '').trim();
+  if (/^studies hub\s*:/i.test(t)) return ''; // the long home page title never shows in the bar
   return !t || /^(dashboard|home|welcome|studies hub)$/i.test(t) ? 'Studies Hub' : t;
 }
 // Every page repeats the same big styles and scripts. They are served as files instead (the app carries a copy inside itself),
@@ -2261,7 +2262,7 @@ const ADSENSE_FEED_SLOT = String(process.env.ADSENSE_FEED_SLOT || '').replace(/[
 const ADSENSE_FEED_LAYOUT_KEY = String(process.env.ADSENSE_FEED_LAYOUT_KEY || '').replace(/[^A-Za-z0-9_+=-]/g, '');
 const feedAdCard = () => `<div class="news-card ad-card"><div class="ad-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_FEED_SLOT}"${ADSENSE_FEED_LAYOUT_KEY ? ` data-ad-format="fluid" data-ad-layout-key="${ADSENSE_FEED_LAYOUT_KEY}"` : ' data-ad-format="auto" data-full-width-responsive="true"'}></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>`;
 // Public reading pages (About, How it works, Contact, Study guides, sitemap, robots): anyone can read them without logging in.
-require('./lib/public_pages').register(app, { layout, esc, adHead: ADSENSE_HEAD, baseUrl: String(process.env.BASE_URL || process.env.APP_URL || 'https://studieshub.org').replace(/\/+$/, ''), contactEmail: (process.env.CONTACT_EMAIL || 'studieshub.org@gmail.com').replace(/^.*<([^>]+)>.*$/, '$1').trim() });
+require('./lib/public_pages').register(app, { layout, esc, adHead: ADSENSE_HEAD, homeNews: req => newsFeedBody(req, true, 6), baseUrl: String(process.env.BASE_URL || process.env.APP_URL || 'https://studieshub.org').replace(/\/+$/, ''), contactEmail: (process.env.CONTACT_EMAIL || 'studieshub.org@gmail.com').replace(/^.*<([^>]+)>.*$/, '$1').trim() });
 app.get('/ads.txt', (req, res) => res.type('text/plain').send(`google.com, pub-${ADSENSE_CLIENT.replace('ca-pub-', '')}, DIRECT, f08c47fec0942fa0\n`));
 // ---------- News feed, news pages and news posting (now in routes/news.js) ----------
 const { newsFeedBody } = require('./routes/news')(app, { inApp, ADSENSE_CLIENT, ADSENSE_FEED_SLOT, SPONSOR_PRICE_NGN, canSeeNewsItem, db, esc, feedAdCard, layout, linkify, newsReachFor, notify, timeAgo, upload, get avatarOr() { return avatarOr; }, get byline() { return byline; }, get verifiedBadge() { return verifiedBadge; } });

@@ -5,9 +5,9 @@ module.exports = function register(app, ctx) {
   const P = require('../lib/prices')(db);
   require('./news_social')(app, ctx); // likes, comments, saves (registered first so /news/saved is not read as a news id)
   const NA = require('../lib/news_actions');
-  function newsFeedBody(req, home = false) {
+  function newsFeedBody(req, home = false, limit = 0) {
     const all = db.prepare("SELECT n.*, u.name AS author, u.username AS author_un, u.avatar_mime AS author_av, u.title AS author_title, u.position_auto_role AS author_auto_role FROM news n LEFT JOIN users u ON u.id = n.author_id WHERE n.status='approved' ORDER BY n.id DESC").all();
-    const items = all.filter(n => canSeeNewsItem(n, req.user));
+    const items = all.filter(n => canSeeNewsItem(n, req.user)).slice(0, limit || undefined);
     const newsImg = n => n.image_data ? `<img class="news-img" src="/news-image/${n.id}" alt="">` : n.image_url ? `<img class="news-img" src="${esc(n.image_url)}" alt="">` : '<div class="news-img"></div>';
     const st = NA.stats(db, items.map(n => n.id), req.user ? req.user.id : 0);
     const xav = n => n.author_id && n.author ? ctx.avatarOr({ id: n.author_id, avatar_mime: n.author_av, name: n.author }, 46) : '<img class="av" src="/icon-192.png?v=2" alt="" style="width:46px;height:46px;border-radius:50%">';
@@ -16,8 +16,8 @@ module.exports = function register(app, ctx) {
     const empty = '<p class="mut">No news yet. Check back soon.</p>';
     if (home) {
       // The public home page: anyone may advertise here, no account needed; live sponsored posts show first.
-      const advertise = `<p style="margin:0 0 14px"><a class="btn" href="/sponsor" style="display:block;text-align:center">Advertise your product &middot; ₦${P.sponsor().toLocaleString()}/month</a></p>`;
-      const feed = ADSENSE_FEED_SLOT && cardList.length ? cardList.flatMap((c, i) => i === 0 || i % 4 === 3 ? [c, feedAdCard()] : [c]).join('') : (cards || empty);
+      const advertise = limit ? '' : `<p style="margin:0 0 14px"><a class="btn" href="/sponsor" style="display:block;text-align:center">Advertise your product &middot; ₦${P.sponsor().toLocaleString()}/month</a></p>`;
+      const feed = ADSENSE_FEED_SLOT && cardList.length ? cardList.flatMap((c, i) => (limit ? i === 2 : i === 0 || i % 4 === 3) ? [c, feedAdCard()] : [c]).join('') : (cards || empty);
       return advertise + require('../lib/sponsor_cards')({ db, esc, linkify, user: req.user }) + feed;
     }
     // News section only (not the home page): the sponsor-ad script, any active paid promotional posts, and the
