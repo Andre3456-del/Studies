@@ -22,7 +22,7 @@ module.exports = function register(app, ctx) {
     }
     // News section only (not the home page): the sponsor-ad script, any active paid promotional posts, and the
     // link to buy one.
-    const adScript = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`;
+    const adScript = ctx.inApp(req) ? '' : `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`;
     const sponsorCards = require('../lib/sponsor_cards')({ db, esc, linkify, user: req.user });
     const submitForm = req.user
       ? `<details class="card composer" style="margin-bottom:16px"><summary>${req.user.avatar_mime ? `<img src="/avatar/${req.user.id}" class="drawer-av-img" alt="">` : `<span class="avatar">${esc((req.user.name || '?').trim().charAt(0).toUpperCase())}</span>`}<span class="cpill">What's happening?</span><span class="cgo">&#9998;</span></summary><form method="post" action="/news" enctype="multipart/form-data" style="margin-top:10px"><input name="title" placeholder="Headline" required maxlength="140"><input type="file" name="image" accept="image/*" style="padding:9px 0"><textarea name="body" placeholder="What's happening?" required maxlength="2000000" style="width:100%;min-height:70px;font:inherit;padding:11px 13px;margin:6px 0;color:var(--fg);background:rgba(8,10,22,.65);border:1px solid var(--line);border-radius:10px"></textarea><button>Submit for review</button></form></details>`
@@ -55,8 +55,21 @@ module.exports = function register(app, ctx) {
     const who = n.author_uid ? ctx.avatarOr({ id: n.author_uid, name: n.author, avatar_mime: n.avatar_mime }, 40) : '';
     const nameHtml = n.author_uid && req.user ? `<a href="/u/${n.author_uid}"><b>${esc(n.author)}</b></a>` : `<b>${esc(n.author || 'Studies Hub')}</b>`;
     const posted = `<div class="row" style="justify-content:flex-start;gap:10px;margin-top:16px">${who}<div>${nameHtml}${n.author_title ? `<span class="role-tag">${esc(n.author_title)}</span>` : ''}${ctx.verifiedBadge(n.author_auto_role)}<br><span class="mut" style="font-size:12px">${timeAgo(n.created_at)} ago</span></div></div>`;
-    const adScript = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`;
-    res.send(layout(n.title, `${adScript}<p class="mut" style="margin:0 0 12px"><a href="/news">&larr; Back to News</a></p><div class="card">${img}<h1 style="margin-top:0">${esc(n.title)}</h1><p class="news-full">${linkify(n.body)}</p>${posted}</div>`, req.user));
+    // AdSense runs on the website only, never inside the Studies Hub app, and only on articles with real text.
+    const showAds = !ctx.inApp(req) && !req.query.embed && String(n.body || '').length >= 300;
+    const slot = String(process.env.ADSENSE_NEWS_SLOT || '').replace(/[^0-9]/g, '');
+    const unit = () => showAds && slot ? `<div class="ad-card" style="margin:18px 0;text-align:center;overflow:hidden"><div class="ad-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>` : '';
+    const text = linkify(n.body);
+    let bodyHtml = `<p class="news-full">${text}</p>`;
+    if (showAds && slot && String(n.body).length > 1200) {
+      // one ad in the middle of a long article, at the blank line nearest the middle
+      const raw = String(n.body), mid = raw.length / 2; let cut = -1, best = 1e9;
+      for (let i = raw.indexOf('\n\n'); i !== -1; i = raw.indexOf('\n\n', i + 2)) if (Math.abs(i - mid) < best) { best = Math.abs(i - mid); cut = i; }
+      if (cut > 300 && cut < raw.length - 300) bodyHtml = `<p class="news-full">${linkify(raw.slice(0, cut))}</p>${unit()}<p class="news-full">${linkify(raw.slice(cut).replace(/^\s+/, ''))}</p>`;
+    }
+    const more = db.prepare("SELECT n.* FROM news n WHERE n.status='approved' AND n.id<>? ORDER BY n.created_at DESC LIMIT 12").all(n.id).filter(m => canSeeNewsItem(m, req.user)).slice(0, 4);
+    const moreHtml = more.length ? `<h3 style="margin:22px 0 8px">More news</h3>${more.map(m => `<a class="card" href="/news/${m.id}" style="display:block;margin-bottom:8px;color:inherit;text-decoration:none"><b>${esc(m.title)}</b><div class="mut" style="font-size:13px;margin-top:4px">${timeAgo(m.created_at)} ago</div></a>`).join('')}` : '';
+    res.send(layout(n.title, `<p class="mut" style="margin:0 0 12px"><a href="/news">&larr; Back to News</a></p><div class="card">${img}<h1 style="margin-top:0">${esc(n.title)}</h1>${bodyHtml}${posted}</div>${unit()}${moreHtml}`, req.user, showAds ? { headExtra: `<meta name="google-adsense-account" content="${ADSENSE_CLIENT}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`, description: String(n.body).replace(/\s+/g, ' ').slice(0, 155) } : { description: String(n.body).replace(/\s+/g, ' ').slice(0, 155) }));
   });
   app.post('/news', upload.single('image'), (req, res) => {
     if (!req.user) return res.redirect('/login?next=/news');

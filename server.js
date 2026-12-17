@@ -2264,7 +2264,7 @@ const feedAdCard = () => `<div class="news-card ad-card"><div class="ad-label">A
 require('./lib/public_pages').register(app, { layout, esc, adHead: ADSENSE_HEAD, baseUrl: String(process.env.BASE_URL || process.env.APP_URL || 'https://studieshub.org').replace(/\/+$/, ''), contactEmail: (process.env.CONTACT_EMAIL || 'studieshub.org@gmail.com').replace(/^.*<([^>]+)>.*$/, '$1').trim() });
 app.get('/ads.txt', (req, res) => res.type('text/plain').send(`google.com, pub-${ADSENSE_CLIENT.replace('ca-pub-', '')}, DIRECT, f08c47fec0942fa0\n`));
 // ---------- News feed, news pages and news posting (now in routes/news.js) ----------
-const { newsFeedBody } = require('./routes/news')(app, { ADSENSE_CLIENT, ADSENSE_FEED_SLOT, SPONSOR_PRICE_NGN, canSeeNewsItem, db, esc, feedAdCard, layout, linkify, newsReachFor, notify, timeAgo, upload, get avatarOr() { return avatarOr; }, get byline() { return byline; }, get verifiedBadge() { return verifiedBadge; } });
+const { newsFeedBody } = require('./routes/news')(app, { inApp, ADSENSE_CLIENT, ADSENSE_FEED_SLOT, SPONSOR_PRICE_NGN, canSeeNewsItem, db, esc, feedAdCard, layout, linkify, newsReachFor, notify, timeAgo, upload, get avatarOr() { return avatarOr; }, get byline() { return byline; }, get verifiedBadge() { return verifiedBadge; } });
 
 // Share target: something shared "to Studies Hub" from another app lands here, pre-filled into a News post.
 // ---------- Share target, open links and member profile pages (now in routes/profile_public.js) ----------
