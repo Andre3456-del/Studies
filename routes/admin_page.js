@@ -165,13 +165,13 @@ ${replaceCtrl}
       users: [cs, '👥', cf ? 'Users' : 'Login help', cf ? 'Everyone who registered' : 'Help people who cannot log in', usersSection, 0],
       overview: [me.role === 'observer', '👁️', 'Overview', 'Read-only look at the site', observerSection, 0],
     };
-    const tile = (href, icon, label, desc, n) => `<a class="tile" href="${href}"><span class="stat">${icon}</span>${n > 0 ? `<span class="chip pay">${n} waiting</span>` : ''}<h3>${esc(label)}</h3><span class="go">${esc(desc)} &rarr;</span></a>`;
+    const tile = (href, icon, label, desc, n) => `<a class="srow" href="${href}"><span class="aic">${require('../lib/icons').svg(icon)}</span><div><b>${esc(label)}</b></div>${n > 0 ? `<em>${n}</em>` : ''}<i>&rsaquo;</i></a>`;
     const T = TABS[tab];
     if (T && T[0]) return res.send(layout('Admin', `<p class="mut"><a href="/admin">&larr; Admin</a></p><h1>${esc(T[2])}</h1>${msgHtml}${T[4] || '<p class="mut">Nothing is waiting here right now.</p>'}`, req.user));
     const tiles = Object.entries(TABS).filter(([, t]) => t[0]).map(([k, t]) => tile('/admin?tab=' + k, t[1], t[2], t[3], t[5]))
       .concat(canPromote(me) ? [tile('/admin/levels', '🪜', 'Levels', 'Move students up a level', 0)] : [])
       .concat(central_ ? [tile('/admin/prices', '💰', 'Prices', 'Change what adverts, CBT and materials cost', 0), tile('/admin/bot', '🤖', 'Study bot', 'Download uploads for Claude and bring its work back', 0), tile('/admin/help', '🛟', 'Help inbox', 'Messages from people who need help', 0), tile('/admin/ai-uploads', '🤖', 'Assistant uploads', 'Tests the AI made: edit, change or delete them', 0), tile('/admin/health', '🩺', 'Health', 'Server, people, activity and money in one place', 0), tile('/admin/checks', '🔌', 'Connection checks', 'Notifications and the Firebase key: is everything working?', 0), tile('/admin/team', '🧑‍💼', 'Admin team', 'Appoint admins by @username', 0), tile('/admin/structure', '🏛️', 'Site structure', 'Faculties, departments, institutions, courses', 0), tile('/admin/maintenance', '📣', 'Site notices', 'Tell everyone about an upgrade', 0), tile('/lecturer/admin?tab=admins', '🏫', 'University admins', 'Invite admins for one university by email', 0)] : []);
-    res.send(layout('Admin', `<h1>Admin</h1><p class="mut" style="margin-top:0">${central_ ? 'Central admin' : esc(ROLE_LABEL[me.role] || 'Admin')}</p>${msgHtml}<div class="grid">${tiles.join('')}</div>
+    res.send(layout('Admin', `<h1>Admin</h1><p class="mut" style="margin-top:0">${central_ ? 'Central admin' : esc(ROLE_LABEL[me.role] || 'Admin')}</p>${msgHtml}<div class="srows">${tiles.join('')}</div>
 <script>(function(){var h=location.hash.slice(1),m={upload:'pages',pages:'pages',news:'news','pending-news':'news',positions:'positions','verify-queue':'positions',lecturers:'lecturers',payments:'payments',sponsors:'payments',users:'users'};if(h&&m[h]&&location.search.indexOf('tab=')<0)location.replace('/admin?tab='+m[h]+'#'+h);else if(h==='levels')location.replace('/admin/levels')})()</script>`, req.user));
   });
 };

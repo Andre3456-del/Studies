@@ -837,6 +837,7 @@ db.exec('CREATE TABLE IF NOT EXISTS institutions(id INTEGER PRIMARY KEY, name TE
 if (!db.prepare('SELECT 1 FROM institutions LIMIT 1').get()) { const insI = db.prepare('INSERT OR IGNORE INTO institutions(name) VALUES(?)'); NIGERIAN_UNIVERSITIES.filter(n => !/^Other/.test(n)).forEach(n => insI.run(n)); }
 const OTHER_UNI = 'Other (type it in below)';
 const institutionList = () => db.prepare('SELECT name FROM institutions ORDER BY name').all().map(r => r.name);
+require('./lib/uni_clean')(db);
 // A course code's first digit is the level: GST 121 / ENT 121 = 100 level, PHY 2xx = 200 level ... up to 6xx.
 // Semester choice on upload forms: "auto" reads it from the course code in the title (GST 121 = second semester); 1 or 2 is set by hand.
 function semesterField(selected) {
@@ -1826,30 +1827,7 @@ const navItems0 = (user, badge = 0, mode = '') => user ? (user.role === 'uniadmi
   { href: '/lecturer/portal', icon: '🎓', label: 'Lecturer portal' },
 ];
 // Plain outline icons (like Facebook / WhatsApp), used in the phone tab bar, the menu and the laptop sidebar.
-const ICON_PATHS = {
-  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10"/>',
-  news: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
-  chat: '<path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4A8 8 0 1 1 20 12z"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-  ai: '<path d="M10 3l1.9 5.6L17.5 10.5l-5.6 1.9L10 18l-1.9-5.6L2.5 10.5l5.6-1.9z"/><path d="M18 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/>',
-  admin: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
-  uni: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>',
-  cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>',
-  people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14.5c2 .7 3 2.6 3 5.5"/>',
-  medal: '<circle cx="12" cy="9" r="5"/><path d="M9 14l-2 7 5-3 5 3-2-7"/>',
-  upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
-  help: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.5 5.5l4 4M14.5 14.5l4 4M18.5 5.5l-4 4M9.5 14.5l-4 4"/>',
-  chart: '<path d="M4 19V5M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
-  logout: '<path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4M20 12H9"/>',
-  login: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4M6 12h11"/>',
-  signup: '<circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M19 8v6M16 11h6"/>',
-  back: '<path d="M15 5l-7 7 7 7"/>',
-  profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
-  docs: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
-  book: '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5C4.7 20 4 19.3 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',
-  dot: '<circle cx="12" cy="12" r="3"/>',
-};
+const ICON_PATHS = require('./lib/icons').PATHS;
 const PREVIEW_JS = `(function(){
 var css='#shpv{position:fixed;inset:0;z-index:2147483000;background:#0b0b10;color:#fff;display:flex;flex-direction:column;font:16px system-ui,sans-serif}#shpv .h{display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px))}#shpv .h button{background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0 6px}#shpv .h b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}#shpv .m{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px}#shpv .m img,#shpv .m video{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}#shpv .doc{text-align:center;padding:30px 24px;border-radius:20px;background:#1b1b26;max-width:320px}#shpv .doc i{display:block;font-style:normal;font-size:72px}#shpv .doc em{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:8px;background:#e5484d;font-style:normal;font-weight:700}#shpv .doc span{display:block;margin-top:10px;opacity:.7;font-size:14px;word-break:break-all}#shpv .f{display:flex;gap:10px;align-items:flex-end;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}#shpv .f textarea{flex:1;background:#262633;color:#fff;border:0;border-radius:22px;padding:11px 16px;font:inherit;resize:none;max-height:110px;outline:0}#shpv .f button{width:50px;height:50px;border-radius:50%;border:0;background:var(--accent,#6d5efc);color:#fff;font-size:22px;cursor:pointer;flex:none}.bgrow{border:1px solid rgba(127,127,127,.3);border-radius:14px;padding:12px 14px;margin:8px 0}.bgrow .bt{height:6px;border-radius:4px;background:rgba(127,127,127,.25);margin-top:8px;overflow:hidden}.bgrow .bt i{display:block;height:100%;width:0;background:var(--accent,#6d5efc);transition:width .2s}';
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -2024,7 +2002,7 @@ ${user && !opts.hideTop ? '<aside id="pane" class="pane"><div class="pane-head" 
 document.querySelectorAll('.drawer-item').forEach(function(a){a.title=a.textContent.trim()});
 var pane=document.getElementById('pane'),main=document.querySelector('main');if(!pane||!main)return;
 var head=document.getElementById('paneHead'),pbody=document.getElementById('paneBody'),topEl=document.querySelector('header.top .brand'),cur=null,frame=null,lastLabel='';
-var S=[[/^\\/materials|^\\/p\\//,'/materials','Materials','Pick a course or file from the list.'],[/^\\/news/,'/news','News','Pick a post to read it here.'],[/^\\/chat/,'/chat','Chats','Select a chat to start messaging.'],[/^\\/settings/,'/settings','Settings','Choose a setting.'],[/^\\/admin/,'/admin','Admin','Choose a section.'],[/^\\/lecturer/,'/lecturer','Lecturer portal','Choose a section.'],[/^\\/uni/,'/uni','University','Choose a section.']];
+var S=[[/^\\/materials|^\\/p\\//,'/materials','Materials','Pick a course or file from the list.'],[/^\\/news/,'/news','News','Pick a post to read it here.'],[/^\\/chat/,'/chat','Chats','Select a chat to start messaging.'],[/^\\/settings/,'/settings','Settings','Choose a setting.'],[/^\\/admin\\/health/,'/admin/health/menu','Health','Choose a section.'],[/^\\/admin/,'/admin','Admin','Choose a section.'],[/^\\/lecturer/,'/lecturer','Lecturer portal','Choose a section.'],[/^\\/uni/,'/uni','University','Choose a section.']];
 function norm(p){return p.replace(/\\/+$/,'')||'/'}
 function secOf(p){for(var i=0;i<S.length;i++)if(S[i][0].test(p))return S[i];return null}
 function isIdx(sec,p,q){return (p===sec[1]||(sec[1]==='/dashboard'&&p==='/'))&&!/[?&]tab=|[?&]share=/.test(q||'')}

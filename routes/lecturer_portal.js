@@ -20,10 +20,8 @@ module.exports = function register(app, ctx) {
 <input name="name" value="${esc(u.name || '')}" placeholder="Your name" required maxlength="80">
 <select name="university" id="uniSelect" required>
 <option value="">Institution you teach at&hellip;</option>
-${instList.concat([OTHER_UNI]).map(n => `<option value="${esc(n)}"${u.university === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}
+${instList.map(n => `<option value="${esc(n)}"${u.university === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}
 </select>
-<input name="university_other" id="uniOther" placeholder="Type your institution's name" maxlength="120" value="${!uniKnown ? esc(u.university || '') : ''}" style="${u.university && !uniKnown ? '' : 'display:none'}">
-<script>(function(){var s=document.getElementById('uniSelect'),o=document.getElementById('uniOther');function sync(){var other=s.value==='Other (type it in below)';o.style.display=other?'':'none';o.required=other}s.addEventListener('change',sync);sync()})()</script>
 <input name="reg_no" value="${esc(u.lecturer_reg_no || '')}" placeholder="Staff/registration number" maxlength="60">
 <label class="mut">Which course(s) do you teach?</label>
 <div style="max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0">${courses.map(c => `<label class="row" style="justify-content:flex-start;gap:8px;margin:4px 0;cursor:pointer"><input type="checkbox" name="course_id" value="${c.id}" style="width:auto"${picked.includes(c.id) ? ' checked' : ''}>${esc(c.name)}</label>`).join('') || '<p class="mut" style="margin:0">No courses yet.</p>'}</div>
@@ -35,12 +33,13 @@ ${instList.concat([OTHER_UNI]).map(n => `<option value="${esc(n)}"${u.university
     if (!req.user.is_lecturer) return res.redirect('/welcome');
     const name = String(req.body.name || '').trim().slice(0, 80);
     const uniChoice = String(req.body.university || '').trim();
-    const university = (uniChoice === 'Other (type it in below)' ? String(req.body.university_other || '').trim() : uniChoice).slice(0, 120);
+    const university = uniChoice.slice(0, 120);
     const regNo = String(req.body.reg_no || '').trim().slice(0, 60) || null;
     const newCourseName = String(req.body.new_course || '').trim().slice(0, 120);
     const pickedIds = (Array.isArray(req.body.course_id) ? req.body.course_id : req.body.course_id ? [req.body.course_id] : []).map(Number).filter(Boolean);
     const fail = m => res.status(400).send(lecturerWelcomePage({ ...req.user, name, university, lecturer_reg_no: regNo }, m));
     if (!name || !university) return fail('Please fill in your name and institution.');
+    if (!institutionList().includes(university)) return fail('Choose your institution from the list.');
     let newCourseId = null;
     if (newCourseName) {
       const existing = db.prepare('SELECT id FROM courses WHERE name=?').get(newCourseName);

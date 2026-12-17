@@ -33,7 +33,7 @@ ${lk.department ? lockedRow('Faculty', curFac || '-') + lockedRow('Department / 
 ${optRow}
 ${lk.level ? lockedRow('Level', v.level + ' level' + (v.graduated ? ' - Graduate' : '')) : `<label class="mut">Level</label><select name="level" id="lvlSel"${student ? ' required' : ''}>${levelOptions(v.level, v.department ? 'Choose your level...' : 'Choose your department first...', v.department)}</select>`}
 
-${lk.university ? lockedRow('University', v.university) : `<label class="mut">University</label><input name="university" value="${esc(v.university || 'University of Uyo')}" maxlength="120"${student ? ' required' : ''}>`}
+${lk.university ? lockedRow('University', v.university) : `<label class="mut">University</label><select name="university"${student ? ' required' : ''}><option value="">Choose your university...</option>${db.prepare('SELECT name FROM institutions ORDER BY name').all().map(r => `<option value="${esc(r.name)}"${r.name === v.university ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select>`}
 <label class="mut">Position held in school (optional)</label><input name="position" value="${esc(v.position || '')}" maxlength="60" placeholder="e.g. Director of Socials">
 ${lk.department && lk.option ? '' : script}`;
   }
@@ -56,10 +56,12 @@ i.addEventListener('input',function(){clearTimeout(t);var v=i.value;t=setTimeout
     if (!problem && !lk.option && !myOpts.length) d.dept_option = null;
     if (!problem && student && !lk.option && myOpts.length && !d.dept_option) problem = `Choose your course under ${d.department}.`;
     if (!problem && student) {
-      if (!d.university) problem = 'Enter your university.';
+      if (!d.university) problem = 'Choose your university from the list.';
       else if (!d.department) problem = 'Choose your department from the list.';
       else if (!d.level) problem = 'Choose your level.';
     }
+    // A university that is not on the list is never saved, whoever sends it.
+    if (!problem && !lk.university && d.university && !db.prepare('SELECT 1 FROM institutions WHERE name=?').get(d.university)) problem = 'Choose your university from the list.';
     return { d, problem };
   }
   // Saves the profile. A position needs school authorities' approval (a full admin approves their own); until then no title shows.

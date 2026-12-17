@@ -1,5 +1,7 @@
 // Settings pages (profile, picture, active status, appearance, notifications)
 // Moved out of server.js unchanged. Everything it needs from the rest of the site is handed in below.
+const icons = require('../lib/icons');
+const ABOUT_ICON = { '/about': 'info', '/how-it-works': 'help', '/guides': 'book', '/lecturers': 'cap', '/contact': 'msg', '/privacy': 'secure', '/terms': 'docs' };
 module.exports = function register(app, ctx) {
   const { UNAME_JS, canLecturerAdmin, canPromote, db, esc, inApp, layout, lockedOf, profileFields, readProfile, saveProfile, upload } = ctx;
   const PL = require('../lib/profile_lock'); PL.register(app, ctx); const PH = require('../lib/position_handover'); PH.register(app, ctx);
@@ -32,7 +34,7 @@ module.exports = function register(app, ctx) {
   app.get('/settings', (req, res) => {
     if (!req.user) return res.redirect('/login?next=/settings');
     res.set({ 'Cache-Control': 'no-store', Vary: 'User-Agent' });
-    const links = SETTINGS_PAGES.filter(x => !(req.user.is_lecturer && (x[0] === '/settings/chat' || x[0] === '/settings/active-status')) && (x[0] !== '/settings/devices' || ctx.canLinkOthers(req)) && (x[0] !== '/app' || wantsApp(req)) && ((x[0] !== '/saved' && x[0] !== '/settings/backup') || inApp(req))).concat(canPromote(req.user) ? [['/admin/levels', '🎓', 'Level promotion', 'Move students up to the next level']] : [], canLecturerAdmin(req.user) && req.user.role !== 'uniadmin' ? [['/lecturer/admin', '🔁', 'Switch to lecturer portal', 'Manage lecturers, courses and uploads, then switch back']] : [], req.user.lp_inst && req.user.role !== 'uniadmin' ? [['/uni', '🏫', 'University admin', 'Students and levels for ' + req.user.lp_inst]] : [], uniToolRows(req.user), [['/settings/about', 'ℹ️', 'About', '']]).map(([href, icon, label, sub]) => `<a class="srow" href="${href}"><div><b>${esc(label)}</b></div><i>&rsaquo;</i></a>`).join('');
+    const links = SETTINGS_PAGES.filter(x => !(req.user.is_lecturer && (x[0] === '/settings/chat' || x[0] === '/settings/active-status')) && (x[0] !== '/settings/devices' || ctx.canLinkOthers(req)) && (x[0] !== '/app' || wantsApp(req)) && ((x[0] !== '/saved' && x[0] !== '/settings/backup') || inApp(req))).concat(canPromote(req.user) ? [['/admin/levels', '🎓', 'Level promotion', 'Move students up to the next level']] : [], canLecturerAdmin(req.user) && req.user.role !== 'uniadmin' ? [['/lecturer/admin', '🔁', 'Switch to lecturer portal', 'Manage lecturers, courses and uploads, then switch back']] : [], req.user.lp_inst && req.user.role !== 'uniadmin' ? [['/uni', '🏫', 'University admin', 'Students and levels for ' + req.user.lp_inst]] : [], uniToolRows(req.user), [['/settings/about', 'ℹ️', 'About', '']]).map(([href, icon, label, sub]) => `<a class="srow" href="${href}"><span class="aic">${icons.svg(href === '/admin/levels' ? 'layers' : icon)}</span><div><b>${esc(label)}</b></div><i>&rsaquo;</i></a>`).join('');
     const t0 = (db.prepare('SELECT theme FROM users WHERE id=?').get(req.user.id) || {}).theme, cur = t0 === 'light' ? 'light' : t0 === 'dark' ? 'dark' : 'auto';
     res.send(layout('Settings', `<h1>Settings</h1><div class="srows">${links}</div><form method="post" action="/logout" id="soForm"><button type="button" class="signout" id="soBtn">Sign out</button></form>
 <div id="soAsk" hidden style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px"><div class="card" style="max-width:340px;width:100%;margin:0;text-align:center"><h2 style="margin:0 0 6px">Sign out?</h2><p class="mut" style="margin:0 0 16px">You will need to log in again to use Studies Hub.</p><div style="display:flex;gap:10px"><button type="button" id="soNo" class="ghost" style="flex:1">No, stay</button><button type="button" id="soYes" style="flex:1;background:#e5393b;color:#fff">Yes, sign out</button></div></div></div>
@@ -74,6 +76,7 @@ module.exports = function register(app, ctx) {
       const regNo = String(req.body.reg_no || '').trim().slice(0, 60) || null;
       const uni = String(req.body.university || '').trim().slice(0, 120) || u.university;
       if (!name) return need('Enter your name.');
+      if (!db.prepare('SELECT 1 FROM institutions WHERE name=?').get(uni)) return need('Choose your university from the list.');
       db.prepare('UPDATE users SET name=?, lecturer_reg_no=?, university=? WHERE id=?').run(name, regNo, uni, u.id);
       PL.relock(db, u.id);
       if (name !== u.name || regNo !== u.lecturer_reg_no || uni !== u.university) tellOld(u, 'name or registration details');
@@ -120,7 +123,7 @@ module.exports = function register(app, ctx) {
   app.get('/settings/about', (req, res) => {
     if (!req.user) return res.redirect('/about');
     const rows = [['/about', 'About Studies Hub'], ['/how-it-works', 'How it works'], ['/guides', 'Study guides'], ['/lecturers', 'For lecturers'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms & Conditions']];
-    res.send(layout('About', `<h1>About</h1><div class="srows">${rows.map(([h, t]) => `<a class="srow" href="${h}"><div><b>${esc(t)}</b></div><i>&rsaquo;</i></a>`).join('')}</div>`, req.user));
+    res.send(layout('About', `<h1>About</h1><div class="srows">${rows.map(([h, t]) => `<a class="srow" href="${h}"><span class="aic">${icons.svg(ABOUT_ICON[h] || 'info')}</span><div><b>${esc(t)}</b></div><i>&rsaquo;</i></a>`).join('')}</div>`, req.user));
   });
   app.get('/settings/appearance', (req, res) => {
     if (!req.user) return res.redirect('/login?next=/settings/appearance');
