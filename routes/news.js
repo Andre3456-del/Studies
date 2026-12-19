@@ -57,7 +57,7 @@ module.exports = function register(app, ctx) {
     const posted = `<div class="row" style="justify-content:flex-start;gap:10px;margin-top:16px">${who}<div>${nameHtml}${n.author_title ? `<span class="role-tag">${esc(n.author_title)}</span>` : ''}${ctx.verifiedBadge(n.author_auto_role)}<br><span class="mut" style="font-size:12px">${timeAgo(n.created_at)} ago</span></div></div>`;
     // AdSense runs on the website only, never inside the Studies Hub app, and only on articles with real text.
     const showAds = !ctx.inApp(req) && !req.query.embed && String(n.body || '').length >= 300;
-    const slot = String(process.env.ADSENSE_NEWS_SLOT || '6102743330').replace(/[^0-9]/g, '');
+    const slot = String(process.env.ADSENSE_NEWS_SLOT || '1444799675').replace(/[^0-9]/g, '');
     const unit = () => showAds && slot ? `<div class="ad-card" style="margin:18px 0;text-align:center;overflow:hidden"><div class="ad-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>` : '';
     const text = linkify(n.body);
     let bodyHtml = `<p class="news-full">${text}</p>`;
