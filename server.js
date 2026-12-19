@@ -2258,7 +2258,7 @@ const ADSENSE_CLIENT = 'ca-pub-' + (String(process.env.ADSENSE_PUB_ID || '109215
 const ADSENSE_HEAD = `<meta name="google-adsense-account" content="${ADSENSE_CLIENT}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}"
      crossorigin="anonymous"></script>`;
 // Optional: an In-feed ad unit made in your AdSense dashboard. Set these in Railway to show ad cards inside the home news feed.
-const ADSENSE_FEED_SLOT = String(process.env.ADSENSE_FEED_SLOT || '').replace(/[^0-9]/g, '');
+const ADSENSE_FEED_SLOT = String(process.env.ADSENSE_FEED_SLOT || '6102743330').replace(/[^0-9]/g, '');
 const ADSENSE_FEED_LAYOUT_KEY = String(process.env.ADSENSE_FEED_LAYOUT_KEY || '').replace(/[^A-Za-z0-9_+=-]/g, '');
 const feedAdCard = () => `<div class="news-card ad-card"><div class="ad-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_FEED_SLOT}"${ADSENSE_FEED_LAYOUT_KEY ? ` data-ad-format="fluid" data-ad-layout-key="${ADSENSE_FEED_LAYOUT_KEY}"` : ' data-ad-format="auto" data-full-width-responsive="true"'}></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>`;
 // Public reading pages (About, How it works, Contact, Study guides, sitemap, robots): anyone can read them without logging in.
